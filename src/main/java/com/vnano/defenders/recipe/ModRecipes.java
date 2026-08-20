@@ -60,7 +60,7 @@ public final class ModRecipes {
         ShapedOreRecipe recipe = new ShapedOreRecipe(new ResourceLocation(DefendersMod.MOD_ID, "compat"),
             new ItemStack(ModContent.DEFENDERS.get(tier)), " V", "SM", " M",
             'V', CompatManager.itemStack("iceandfire:myrmex_stinger"),
-            'M', chitin, 'S', new ItemStack(Items.STICK));
+            'M', chitin, 'S', handleIngredient(tier));
         recipe.setRegistryName(DefendersMod.MOD_ID, "defender_" + tier.id);
         event.getRegistry().register(recipe);
     }
@@ -71,7 +71,7 @@ public final class ModRecipes {
         if (material == null) return;
         ShapedOreRecipe recipe = new ShapedOreRecipe(new ResourceLocation(DefendersMod.MOD_ID, "compat"),
             new ItemStack(ModContent.DEFENDERS.get(tier)), " M", "SM", " M",
-            'M', material, 'S', new ItemStack(Items.STICK));
+            'M', material, 'S', handleIngredient(tier));
         recipe.setRegistryName(DefendersMod.MOD_ID, "defender_" + tier.id);
         event.getRegistry().register(recipe);
     }
@@ -89,5 +89,13 @@ public final class ModRecipes {
         if (descriptor.startsWith("ore:")) return descriptor.substring(4);
         ItemStack stack = CompatManager.itemStack(descriptor);
         return stack.isEmpty() ? null : stack;
+    }
+
+    private static Object handleIngredient(DefenderTier tier) {
+        if (tier.isMyrmex()) {
+            ItemStack witherbone = CompatManager.itemStack("spartanfire:witherbone_handle");
+            if (!witherbone.isEmpty()) return witherbone;
+        }
+        return "handleDefender";
     }
 }

@@ -9,6 +9,7 @@ import com.vnano.defenders.item.ItemDefender;
 import com.vnano.defenders.item.DefenderTier;
 import com.vnano.defenders.registry.ModContent;
 import java.util.UUID;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
@@ -81,54 +82,49 @@ public final class DefenderCombatHandler {
         if (!(defenderStack.getItem() instanceof ItemDefender)) return;
 
         NBTTagCompound data = player.getEntityData();
+        long blockStart = data.getLong(NBT_BLOCK_START);
         long now = player.world.getTotalWorldTime();
         boolean blocking = isBlockingWithDefender(player);
-        int deflection = ModEnchantments.getLevel(ModEnchantments.DEFLECTION, defenderStack);
+        long elapsed = now - blockStart;
         int reflexes = ModEnchantments.getLevel(ModEnchantments.REFLEXES, defenderStack);
         int sixthSense = ModEnchantments.getLevel(ModEnchantments.SIXTH_SENSE, defenderStack);
-        DefenderTier tier = ((ItemDefender) defenderStack.getItem()).getTier();
-        int reprisal = ModEnchantments.getLevel(ModEnchantments.REPRISAL, defenderStack);
-        long blockStart = data.getLong(NBT_BLOCK_START);
-        long elapsed = now - blockStart;
-        int effectiveParryWindow = DefenderConfig.parryWindowTicks
+        int parryWindow = DefenderConfig.parryWindowTicks
             + reflexes * DefenderConfig.reflexesWindowTicksPerLevel;
 
-        if (blocking && DefenderConfig.allowShieldDisabling
-            && isDirectMelee(event.getSource())
-            && event.getSource().getTrueSource() instanceof EntityLivingBase) {
-            EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-            ItemStack weapon = attacker.getHeldItemMainhand();
-            if (!weapon.isEmpty() && weapon.getItem().canDisableShield(
-                weapon, defenderStack, player, attacker)) {
-                player.disableShield(true);
-                endBlocking(player);
-                data.removeTag(NBT_BYPASSING_VANILLA_BLOCK);
-                return;
-            }
-        }
-
-        if (blocking
-            && isAllowedDamage(event.getSource())
+        if (blocking && isAllowedDamage(event.getSource())
             && elapsed >= 0
-            && elapsed <= effectiveParryWindow
-            && now >= data.getLong(NBT_PARRY_READY)) {
+            && elapsed <= parryWindow
+            && now >= data.getLong(NBT_PARRY_READY)
+            && defenderStack.getItem() instanceof ItemDefender) {
             Entity sourceEntity = event.getSource().getTrueSource();
             EntityLivingBase attacker = sourceEntity instanceof EntityLivingBase
                 && (isDirectMelee(event.getSource()) || DefenderConfig.retaliateAgainstIndirectAttacker)
                 ? (EntityLivingBase) sourceEntity : null;
-            performPerfectParry(event, player, defenderStack, attacker, tier, reprisal,
-                sixthSense > 0, now);
+            DefenderTier tier = ((ItemDefender) defenderStack.getItem()).getTier();
+            int reprisal = ModEnchantments.getLevel(ModEnchantments.REPRISAL, defenderStack);
+
+            // Cancel before vanilla reaches its hurt feedback and damage pipeline.
+            event.setCanceled(true);
+            data.setLong(NBT_PARRY_READY, now + DefenderConfig.parryRecoveryTicks);
+            if (DefenderConfig.perfectParryDurabilityCost > 0) {
+                defenderStack.damageItem(DefenderConfig.perfectParryDurabilityCost, player);
+            }
+            applyPerfectParry(player, attacker, tier, reprisal, sixthSense > 0, now);
             return;
         }
 
-        if (deflection == 0
-            && sixthSense > 0
-            && event.getAmount() > 0F
-            && isDirectMelee(event.getSource())
+        if (sixthSense > 0 && isDirectMelee(event.getSource())
             && now >= data.getLong(NBT_PARRY_READY)
             && player.getRNG().nextFloat() < DefenderConfig.sixthSenseAutoParryChance) {
             EntityLivingBase attacker = (EntityLivingBase) event.getSource().getTrueSource();
-            performPerfectParry(event, player, defenderStack, attacker, tier, reprisal, true, now);
+            DefenderTier tier = ((ItemDefender) defenderStack.getItem()).getTier();
+            int reprisal = ModEnchantments.getLevel(ModEnchantments.REPRISAL, defenderStack);
+            event.setCanceled(true);
+            data.setLong(NBT_PARRY_READY, now + DefenderConfig.parryRecoveryTicks);
+            if (DefenderConfig.perfectParryDurabilityCost > 0) {
+                defenderStack.damageItem(DefenderConfig.perfectParryDurabilityCost, player);
+            }
+            applyPerfectParry(player, attacker, tier, reprisal, true, now);
             return;
         }
 
@@ -140,19 +136,6 @@ public final class DefenderCombatHandler {
         // original guard session so attacks cannot reset the parry window.
         data.setBoolean(NBT_BLOCKING, true);
         data.setLong(NBT_BLOCK_START, blockStart);
-    }
-
-    private static void performPerfectParry(LivingAttackEvent event, EntityPlayer player,
-                                            ItemStack defenderStack, EntityLivingBase attacker,
-                                            DefenderTier tier, int reprisal,
-                                            boolean applyGlow, long now) {
-        // Cancel before vanilla reaches its hurt feedback and damage pipeline.
-        event.setCanceled(true);
-        player.getEntityData().setLong(NBT_PARRY_READY, now + DefenderConfig.parryRecoveryTicks);
-        if (DefenderConfig.perfectParryDurabilityCost > 0) {
-            defenderStack.damageItem(DefenderConfig.perfectParryDurabilityCost, player);
-        }
-        applyPerfectParry(player, attacker, tier, reprisal, applyGlow, now);
     }
 
     @SubscribeEvent
@@ -184,9 +167,8 @@ public final class DefenderCombatHandler {
         if (old != null) speed.removeModifier(old);
         if (isBlockingWithDefender(player)) {
             ItemStack defender = player.getHeldItemOffhand();
-            DefenderTier tier = ((ItemDefender) defender.getItem()).getTier();
-            int footwork = ModEnchantments.getLevel(ModEnchantments.FOOTWORK, defender);
-            double penalty = Math.max(0.0D, DefenderConfig.getMovementPenalty(tier) - footwork * 0.10D);
+            int footwork = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.FOOTWORK, defender);
+            double penalty = Math.max(0.0D, DefenderConfig.movementPenalty - footwork * 0.10D);
             double intendedFactor = Math.max(0.0D, Math.min(1.0D, 1.0D - penalty));
             double compensation = intendedFactor / VANILLA_ACTIVE_ITEM_MOVEMENT_FACTOR - 1.0D;
             if (Math.abs(compensation) > 0.0001D) {
@@ -211,20 +193,20 @@ public final class DefenderCombatHandler {
         NBTTagCompound data = defender.getEntityData();
         boolean defenderWasActive = isBlockingWithDefender(defender)
             || data.getBoolean(NBT_BYPASSING_VANILLA_BLOCK);
-        if (!defenderWasActive || isVoidDamage(source)) return;
+        if (!defenderWasActive) return;
 
         ItemStack stack = defender.getHeldItemOffhand();
         if (!(stack.getItem() instanceof ItemDefender)) return;
-        DefenderTier tier = ((ItemDefender) stack.getItem()).getTier();
         boolean baseAllowed = isAllowedDamage(source);
+        int fortification = ModEnchantments.getLevel(ModEnchantments.FORTIFICATION, stack);
         int deflection = ModEnchantments.getLevel(ModEnchantments.DEFLECTION, stack);
         if (!baseAllowed && deflection <= 0) return;
-        float deflectionPerLevel = isDirectMelee(source)
+        float reduction = deflection * (isDirectMelee(source)
             ? DefenderConfig.deflectionMeleeReductionPerLevel
-            : DefenderConfig.deflectionReductionPerLevel;
-        float reduction = deflection * deflectionPerLevel;
+            : DefenderConfig.deflectionReductionPerLevel);
         if (baseAllowed) {
-            reduction += DefenderConfig.getGuardedReduction(tier);
+            reduction += DefenderConfig.guardedReduction
+                + fortification * DefenderConfig.fortificationReductionPerLevel;
         }
         reduction = Math.min(DefenderConfig.maximumGuardedReduction, reduction);
         event.setAmount(event.getAmount() * (1.0F - reduction));
@@ -264,16 +246,15 @@ public final class DefenderCombatHandler {
                                           DefenderTier tier, int reprisal,
                                           boolean applyGlow, long now) {
         if (attacker != null) {
-            int debuffDuration = DefenderConfig.getDebuffDurationTicks(tier);
-            attacker.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, debuffDuration, 2));
-            attacker.addPotionEffect(new PotionEffect(ModContent.VULNERABLE, debuffDuration, 0));
+            attacker.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, DefenderConfig.debuffDurationTicks, 2));
+            attacker.addPotionEffect(new PotionEffect(ModContent.VULNERABLE, DefenderConfig.debuffDurationTicks, 0));
             if (applyGlow) {
                 attacker.addPotionEffect(new PotionEffect(MobEffects.GLOWING,
                     DefenderConfig.sixthSenseGlowDurationTicks, 0));
             }
             NBTTagCompound attackerData = attacker.getEntityData();
             attackerData.setUniqueId(NBT_VULNERABLE_BY, defender.getUniqueID());
-            attackerData.setLong(NBT_VULNERABLE_UNTIL, now + debuffDuration);
+            attackerData.setLong(NBT_VULNERABLE_UNTIL, now + DefenderConfig.debuffDurationTicks);
             CompatEffects.applyPerfectParry(tier, attacker, defender);
         }
 
@@ -286,11 +267,10 @@ public final class DefenderCombatHandler {
         if (attacker != null) {
             double dx = defender.posX - attacker.posX;
             double dz = defender.posZ - attacker.posZ;
-            attacker.knockBack(defender, DefenderConfig.getParryKnockbackStrength(tier), dx, dz);
+            attacker.knockBack(defender, DefenderConfig.parryKnockbackStrength, dx, dz);
         }
         defender.world.playSound(null, defender.posX, defender.posY, defender.posZ,
-            SoundEvents.BLOCK_NOTE_CHIME, SoundCategory.PLAYERS,
-            DefenderConfig.perfectParrySoundVolume, 1.7F);
+            SoundEvents.BLOCK_NOTE_CHIME, SoundCategory.PLAYERS, 0.8F, 1.7F);
 
         if (defender.world instanceof WorldServer) {
             ((WorldServer) defender.world).spawnParticle(EnumParticleTypes.CRIT,
@@ -349,20 +329,17 @@ public final class DefenderCombatHandler {
     }
 
     private static boolean isAllowedDamage(DamageSource source) {
-        if (isVoidDamage(source) || source.isProjectile()) return false;
+        if (DamageSource.OUT_OF_WORLD == source || "outOfWorld".equals(source.getDamageType())) return false;
         if (DefenderConfig.blockAllDamage) return true;
         if (source.isUnblockable() && !DefenderConfig.blockArmorBypassing) return false;
         if (isDirectMelee(source)) return DefenderConfig.blockDirectMelee;
+        if (source.isProjectile()) return DefenderConfig.blockProjectiles;
         if (source.isExplosion()) return DefenderConfig.blockExplosions;
         if (source.isMagicDamage()) return DefenderConfig.blockMagic;
         if (source.isFireDamage()) return DefenderConfig.blockFire;
         if ("fall".equals(source.getDamageType())) return DefenderConfig.blockFall;
         if ("drown".equals(source.getDamageType())) return DefenderConfig.blockDrowning;
         return DefenderConfig.blockEnvironmental;
-    }
-
-    private static boolean isVoidDamage(DamageSource source) {
-        return DamageSource.OUT_OF_WORLD == source || "outOfWorld".equals(source.getDamageType());
     }
 
     private static boolean isDirectMelee(DamageSource source) {

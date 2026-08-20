@@ -10,7 +10,7 @@ public enum DefenderTier {
     SILVER("silver", 460, 2.25D, 5.5D, 16, CompatFamily.SPARTAN, "ore:ingotSilver"),
     BRONZE("bronze", 200, 1.5D, 6.0D, 12, CompatFamily.SPARTAN, "ore:ingotBronze"),
     STEEL("steel", 480, 2.5D, 6.5D, 14, CompatFamily.SPARTAN, "ore:ingotSteel"),
-    UMBRIUM("umbrium", 320, 2.0D, 6.0D, 20, CompatFamily.DEFILED, "defiledlands:umbrium_ingot"),
+    UMBRIUM("umbrium", 320, 2.0D, 6.0D, 14, CompatFamily.DEFILED, "defiledlands:umbrium_ingot"),
 
     DRAGONBONE("dragonbone", 1660, 3.25D, 8.0D, 22, CompatFamily.ICE_AND_FIRE, "iceandfire:dragonbone"),
     FLAMED_DRAGONBONE("flamed_dragonbone", 2000, 3.5D, 9.5D, 22, CompatFamily.FIRE_DRAGONBONE, "iceandfire:dragonbone"),
@@ -52,6 +52,36 @@ public enum DefenderTier {
 
     public double defaultMainHandDamage() {
         return Math.floor(swordDamage * 0.80D * 2.0D) / 2.0D;
+    }
+
+    /** Reskillable Attack and Defense level used by equipment of this material. */
+    public int skillRequirement() {
+        switch (this) {
+            case WOOD: return 1;
+            case GOLD: return 2;
+            case STONE: return 0;
+            case SILVER:
+            case BRONZE:
+            case UMBRIUM:
+                return 4;
+            case IRON: return 8;
+            case STEEL:
+            case DESERT_MYRMEX:
+            case JUNGLE_MYRMEX:
+            case DESERT_VENOM:
+            case JUNGLE_VENOM:
+                return 12;
+            case DIAMOND: return 16;
+            case DRAGONBONE:
+            case FLAMED_DRAGONBONE:
+            case ICED_DRAGONBONE:
+            case ELECTRIC_DRAGONBONE:
+                return 24;
+            case LIVING:
+            case SENTIENT:
+                return 0;
+            default: return 1;
+        }
     }
 
     public double defaultOffhandAttackSpeed() {

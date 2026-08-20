@@ -3,7 +3,6 @@ package com.vnano.defenders.item;
 import com.google.common.collect.HashMultimap;
 import com.google.common.collect.Multimap;
 import com.vnano.defenders.enchantment.ModEnchantments;
-import com.vnano.defenders.enchantment.EnchantmentDefender;
 import com.vnano.defenders.compat.CompatEffects;
 import com.vnano.defenders.compat.CompatManager;
 import com.vnano.defenders.config.DefenderConfig;
@@ -16,6 +15,7 @@ import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.enchantment.Enchantment;
+import net.minecraft.enchantment.EnchantmentHelper;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.SharedMonsterAttributes;
 import net.minecraft.entity.ai.attributes.AttributeModifier;
@@ -26,7 +26,6 @@ import net.minecraft.item.EnumAction;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.creativetab.CreativeTabs;
-import com.vnano.defenders.DefendersMod;
 import net.minecraft.util.NonNullList;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.EnumActionResult;
@@ -40,8 +39,6 @@ public final class ItemDefender extends Item {
         DecimalFormatSymbols.getInstance(Locale.ROOT));
     private static final UUID ATTACK_BONUS_UUID = UUID.fromString("3a9472fd-19f1-48be-a2b0-746796e68f51");
     private static final UUID ATTACK_SPEED_BONUS_UUID = UUID.fromString("bf923046-29e0-4a1b-9c48-40d41d52ff25");
-    private static final ResourceLocation ADVANCED_MENDING =
-        new ResourceLocation("somanyenchantments", "advancedmending");
     private final DefenderTier tier;
 
     public ItemDefender(DefenderTier tier) {
@@ -50,7 +47,7 @@ public final class ItemDefender extends Item {
         setUnlocalizedName("defenders.defender_" + tier.id);
         setMaxStackSize(1);
         setMaxDamage(tier.durability);
-        setCreativeTab(DefendersMod.CREATIVE_TAB);
+        setCreativeTab(com.vnano.defenders.DefendersMod.CREATIVE_TAB);
         addPropertyOverride(new ResourceLocation("blocking"), (stack, world, entity) ->
             entity != null && entity.isHandActive() && entity.getActiveItemStack() == stack ? 1.0F : 0.0F);
     }
@@ -101,8 +98,7 @@ public final class ItemDefender extends Item {
             modifiers.put(SharedMonsterAttributes.ATTACK_DAMAGE.getName(),
                 new AttributeModifier(ATTACK_DAMAGE_MODIFIER, "Weapon modifier", DefenderConfig.getMainHandDamage(tier) - 1.0D, 0));
             modifiers.put(SharedMonsterAttributes.ATTACK_SPEED.getName(),
-                new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier",
-                    DefenderConfig.getMainHandAttackSpeed(tier) - 4.0D, 0));
+                new AttributeModifier(ATTACK_SPEED_MODIFIER, "Weapon modifier", DefenderConfig.mainHandAttackSpeed - 4.0D, 0));
         }
         return modifiers;
     }
@@ -113,7 +109,7 @@ public final class ItemDefender extends Item {
         if (slot == EntityEquipmentSlot.OFFHAND) {
             String attackDamage = SharedMonsterAttributes.ATTACK_DAMAGE.getName();
             modifiers.get(attackDamage).removeIf(modifier -> ATTACK_BONUS_UUID.equals(modifier.getID()));
-            int finesse = ModEnchantments.getLevel(ModEnchantments.FINESSE, stack);
+            int finesse = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.FINESSE, stack);
             double total = DefenderConfig.getOffhandDamage(tier) + finesse * DefenderConfig.finesseDamagePerLevel;
             modifiers.put(attackDamage,
                 new AttributeModifier(ATTACK_BONUS_UUID, "Defender melee bonus", total, 0));
@@ -138,8 +134,6 @@ public final class ItemDefender extends Item {
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment == Enchantments.UNBREAKING
-            || enchantment == Enchantments.MENDING
-            || ADVANCED_MENDING.equals(enchantment.getRegistryName())
             || enchantment == Enchantments.SHARPNESS
             || enchantment == Enchantments.SMITE
             || enchantment == Enchantments.BANE_OF_ARTHROPODS
@@ -147,9 +141,13 @@ public final class ItemDefender extends Item {
             || enchantment == Enchantments.FIRE_ASPECT
             || enchantment == Enchantments.LOOTING
             || enchantment == Enchantments.SWEEPING
-            || (enchantment instanceof EnchantmentDefender
-                && ((EnchantmentDefender) enchantment).isEnabled())
-            || DefenderConfig.isAdditionalEnchantmentAllowed(enchantment);
+            || enchantment == ModEnchantments.FOOTWORK
+            || enchantment == ModEnchantments.FORTIFICATION
+            || enchantment == ModEnchantments.REPRISAL
+            || enchantment == ModEnchantments.FINESSE
+            || enchantment == ModEnchantments.REFLEXES
+            || enchantment == ModEnchantments.DEFLECTION
+            || enchantment == ModEnchantments.SIXTH_SENSE;
     }
 
     @Override
@@ -166,7 +164,12 @@ public final class ItemDefender extends Item {
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
         tooltip.add(TextFormatting.AQUA + "Parry within 1 second of blocking.");
         tooltip.add(TextFormatting.BLUE + "Reduce Melee Damage When Blocking");
-        tooltip.add(TextFormatting.DARK_GRAY + "Cannot parry ranged damage");
+        if (!DefenderConfig.blockAllDamage && !DefenderConfig.blockProjectiles) {
+            tooltip.add(TextFormatting.DARK_GRAY + "Cannot parry ranged damage");
+        }
+        if (tier == DefenderTier.DRAGONBONE) {
+            tooltip.add(TextFormatting.GRAY.toString() + TextFormatting.ITALIC + "Funny you should say that...");
+        }
         addMaterialEffectTooltips(tooltip);
         if (tier == DefenderTier.LIVING && DefenderConfig.showEvolutionProgress && stack.hasTagCompound()) {
             tooltip.add(TextFormatting.BLUE + "--->" + stack.getTagCompound().getInteger("srpkills"));
@@ -179,8 +182,12 @@ public final class ItemDefender extends Item {
             addEffect(tooltip, "tooltip.defenders.silver", value(DefenderConfig.silverUndeadMainHandBonus),
                 value(DefenderConfig.silverUndeadParryDamage));
         }
+        if (tier == DefenderTier.STEEL && DefenderConfig.enableSteelNetherBane) {
+            addEffect(tooltip, "tooltip.defenders.steel", value(DefenderConfig.steelNetherBaneParryDamage));
+        }
         if (tier.isMyrmex() && DefenderConfig.enableMyrmexCreatureDamage) {
-            addEffect(tooltip, "tooltip.defenders.myrmex", value(DefenderConfig.myrmexNonArthropodBonus));
+            addEffect(tooltip, "tooltip.defenders.myrmex", value(DefenderConfig.myrmexNonArthropodBonus),
+                value(DefenderConfig.myrmexDeathWormBonus));
         }
         if (tier.isVenom() && DefenderConfig.enableVenomParryPoison) {
             addEffect(tooltip, "tooltip.defenders.stinger", level(DefenderConfig.venomAmplifier),

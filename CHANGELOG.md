@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.1.3 - Compatibility and progression update
+
+- Added optional Spartan Weaponry handles and Spartan and Fire witherbone handles
+  to Defender recipes while retaining vanilla stick fallbacks.
+- Restored Fortification and made every Defender enchantment mutually compatible.
+- Added optional, configurable Reskillable requirements matching comparable
+  equipment tiers. Attack, Defense, and Magic can be enabled independently,
+  and every tier's required levels can be changed in `defenders.cfg`.
+- Gold now requires Attack 2 and Magic 4; Stone, Living, and Sentient Defenders
+  have no level requirement.
+- Steel Defender parries now deal 2 bonus damage to Nether mobs and elementals.
+- Added the Vulnerable effect icon and kept Defender enchantment books available
+  from the Defenders creative tab.
+- Preserved the camera, uninterrupted mining, guarded-combat, and continuous-attack
+  compatibility fixes from prior releases.
+
 ## 1.1.2 - Camera and blocking presentation fixes
 
 - Removed the brief camera FOV zoom that could occur when lowering a Defender.
@@ -44,26 +60,20 @@
 - Manual and automatic parries with 6th Sense apply vanilla Glowing to the
   attacker for a configurable 5 seconds.
 - Auto-parries use normal perfect-parry durability and recovery costs.
-- 6th Sense cannot auto-parry projectiles and is incompatible with Deflection.
 - Added a dedicated configuration switch for 6th Sense availability.
-- Added a master switch for all Defender enchantments.
-- Added individual enable switches for Footwork, Reprisal,
-  Finesse, Reflexes, Deflection, and 6th Sense.
+- Added a master switch and individual switches for Defender enchantments.
 - Disabled enchantments no longer generate on books or enchanting tables and
   provide no effects, while remaining registered for save compatibility.
 - Added Reflexes I-III, extending the perfect-parry window by two ticks per level.
 - Added Deflection I-III, adding 5% reduction per level to normal melee guard
   or reducing other damage by 10% per level while blocking. Deflection retains
   normal perfect parries.
-- Made Reflexes and Deflection mutually incompatible.
 - Projectiles can no longer be enabled for perfect parries through configuration.
 - Added configurable perfect-parry sound volume.
 - Added a registry-ID allow-list for optional modpack enchantment compatibility.
-- Added explicit vanilla Mending support for Defenders.
-- Confirmed and retained vanilla Unbreaking support.
-- Added optional So Many Enchantments Advanced Mending compatibility by
-  registry ID, without making the mod a required dependency.
-- Removed Fortification and safely ignore its legacy missing registry mapping.
+- Added explicit vanilla Mending and Unbreaking support.
+- Added optional So Many Enchantments Advanced Mending compatibility by registry
+  ID, without making the mod a required dependency.
 - Preserved the Defender's raised guard pose in third person during attacks and mining.
 
 ## 1.0.1 - Guarded attack fix

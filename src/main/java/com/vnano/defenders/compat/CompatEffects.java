@@ -2,7 +2,11 @@ package com.vnano.defenders.compat;
 
 import com.vnano.defenders.config.DefenderConfig;
 import com.vnano.defenders.item.DefenderTier;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 import net.minecraft.entity.EntityLivingBase;
 import net.minecraft.entity.EnumCreatureAttribute;
 import net.minecraft.init.MobEffects;
@@ -13,6 +17,26 @@ import net.minecraft.util.DamageSource;
 import net.minecraftforge.fml.common.registry.ForgeRegistries;
 
 public final class CompatEffects {
+    private static final Set<ResourceLocation> FALLBACK_NETHER_BANE_TARGETS = new HashSet<>();
+    private static Set<ResourceLocation> netherBaneTargets;
+    private static boolean netherBaneTargetsResolved;
+
+    static {
+        for (String id : Arrays.asList(
+            "minecraft:wither_skeleton", "minecraft:zombie_pigman", "minecraft:blaze",
+            "minecraft:magma_cube", "minecraft:wither", "minecraft:ghast",
+            "betternether:firefly", "quark:foxhound",
+            "lycanitesmobs:afrit", "lycanitesmobs:archvile", "lycanitesmobs:astaroth",
+            "lycanitesmobs:behemoth", "lycanitesmobs:belph", "lycanitesmobs:cacodemon",
+            "lycanitesmobs:cephignis", "lycanitesmobs:cinder", "lycanitesmobs:gorger",
+            "lycanitesmobs:grell", "lycanitesmobs:grigori", "lycanitesmobs:ignibus",
+            "lycanitesmobs:khalk", "lycanitesmobs:lobber", "lycanitesmobs:pinky",
+            "lycanitesmobs:rahovart", "lycanitesmobs:salamander", "lycanitesmobs:trite",
+            "lycanitesmobs:volcan", "lycanitesmobs:vorach", "lycanitesmobs:wraith")) {
+            FALLBACK_NETHER_BANE_TARGETS.add(new ResourceLocation(id));
+        }
+    }
+
     private CompatEffects() {}
 
     public static float modifyMainHandDamage(DefenderTier tier, EntityLivingBase target, float damage) {
@@ -43,6 +67,10 @@ public final class CompatEffects {
         if (tier == DefenderTier.SILVER && DefenderConfig.enableSilverUndeadDamage
             && attacker.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD) {
             attacker.attackEntityFrom(DamageSource.GENERIC, DefenderConfig.silverUndeadParryDamage);
+        }
+        if (tier == DefenderTier.STEEL && DefenderConfig.enableSteelNetherBane
+            && isNetherBaneTarget(attacker)) {
+            attacker.attackEntityFrom(DamageSource.GENERIC, DefenderConfig.steelNetherBaneParryDamage);
         }
         if (tier.isVenom() && DefenderConfig.enableVenomParryPoison) {
             attacker.addPotionEffect(new PotionEffect(MobEffects.POISON, DefenderConfig.venomDurationTicks, DefenderConfig.venomAmplifier));
@@ -105,5 +133,31 @@ public final class CompatEffects {
     private static boolean isEntity(EntityLivingBase entity, String path) {
         ResourceLocation id = net.minecraft.entity.EntityList.getKey(entity);
         return id != null && "iceandfire".equals(id.getResourceDomain()) && path.equals(id.getResourcePath());
+    }
+
+    private static boolean isNetherBaneTarget(EntityLivingBase entity) {
+        ResourceLocation id = net.minecraft.entity.EntityList.getKey(entity);
+        return id != null && getNetherBaneTargets().contains(id);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static Set<ResourceLocation> getNetherBaneTargets() {
+        if (netherBaneTargetsResolved) return netherBaneTargets;
+        netherBaneTargetsResolved = true;
+        netherBaneTargets = FALLBACK_NETHER_BANE_TARGETS;
+        try {
+            Class<?> handlerClass = Class.forName("rlmixins.handlers.ConfigHandler");
+            Field configField = handlerClass.getField("RLCOMBAT_CONFIG");
+            Object config = configField.get(null);
+            if (!config.getClass().getField("enableNetherBane").getBoolean(config)) {
+                netherBaneTargets = java.util.Collections.emptySet();
+                return netherBaneTargets;
+            }
+            Object configured = config.getClass().getMethod("getNetherBaneMobs").invoke(config);
+            if (configured instanceof Set) netherBaneTargets = (Set<ResourceLocation>) configured;
+        } catch (ReflectiveOperationException | LinkageError ignored) {
+            // Keep the standard RLCraft Nether Bane list when RLMixins is absent.
+        }
+        return netherBaneTargets;
     }
 }

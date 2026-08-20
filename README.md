@@ -4,7 +4,7 @@
   <img src="media/defenders-logo.png" alt="Defenders logo" width="256">
 </p>
 
-Version 1.1.2 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
+Version 1.1.3 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
 vanilla Forge or enables its optional RLCraft/Dregora materials when their mods
 and ingredients are present.
 
@@ -15,14 +15,14 @@ and ingredients are present.
 - Perfect parries apply Slowness III and personal Vulnerable for 40 ticks,
   knock back the attacker, play a sound/particle cue, and cost 2 durability.
 - Later permitted hits are reduced by 30% and cost 1 durability.
-- Only direct melee damage is permitted by default. Projectiles can never be
-  perfectly parried. The config can separately enable magic, explosions, fire, falling, drowning, other
-  environmental sources, armor-bypassing sources, or all supported non-projectile damage.
+- Only direct melee damage is permitted by default. Projectiles cannot be
+  perfectly parried. The config can separately enable other supported damage
+  categories for normal blocking.
 - Blocking moves at 50% normal walking speed and still permits main-hand attacks.
 - Better Survival Nunchaku and Everything Nunchaku held attacks continue while
   entering, holding, or leaving Defender guard.
-- Shield-disabling weapons can disable an active Defender just like a shield;
-  this does not allow Defenders to block ranged attacks.
+- Shield-disabling weapons can disable an active Defender without allowing it to
+  block ranged attacks.
 - Defenders can be used as fast, short main-hand weapons, but cannot guard from
   the main hand. A second Defender in the off hand contributes its normal bonus.
 
@@ -47,32 +47,16 @@ nearest 0.5. Every value and attack speed can be changed in the config.
 | Living | 4 | +0.15 | 12 |
 | Sentient | 4.5 | +0.20 | 16 |
 
-## Material identities
-
-- Wood has a 40% movement penalty while blocking instead of the normal 50%.
-- Stone perfect parries use 1.0 knockback strength instead of the normal 0.8.
-- Gold retains vanilla Gold's high 22 enchantability and attacks at 2.0 speed
-  instead of the normal 1.8.
-- Iron is the neutral baseline without an additional material trait.
-- Diamond perfect-parry Slowness and Vulnerable last 3 seconds instead of 2.
-- Bronze remains a durable middle step between Stone and Iron.
-- Silver retains its anti-undead effects described below.
-- Steel reduces sustained permitted damage by 35% instead of the normal 30%.
-- Umbrium matches Defiled Lands tools' high 20 enchantability and otherwise
-  retains Iron-equivalent combat stats.
-- Dragonbone, dragon-blooded, Myrmex, Living, and Sentient Defenders retain
-  their existing high-tier and compatibility effects described below.
-
-Material-trait bonuses have individual values in the `material_traits` config
-category. Setting a bonus to zero disables that trait without removing items.
-Every tier's flat off-hand attack-speed bonus is separately configurable in
-the `weapon_stats` category and applies to the equipped main-hand weapon.
-
 ## Optional compatibility
 
+- When Reskillable is present, Defenders receive configurable Attack, Defense,
+  and Magic requirements. The defaults match comparable equipment tiers; each
+  skill can be disabled globally or assigned a different level per Defender tier
+  under `skill_requirements` in `config/defenders.cfg`.
 - Silver adds 2 main-hand damage against undead and perfect parries deal 1
   damage to undead attackers.
-- All Myrmex variants add 4 main-hand damage against non-anthropods and Death Worms.
+- All Myrmex variants add 4 main-hand damage against non-arthropods and retain
+  Ice and Fire's separate Death Worm handling.
 - Dragon-blooded variants apply their native fire, frozen, or chain-lightning
   behavior on main-hand hits and perfect parries.
 - Desert and Jungle Myrmex Stinger variants apply Poison III for 10 seconds on
@@ -90,25 +74,21 @@ the `weapon_stats` category and applies to the equipped main-hand weapon.
 
 ## Enchantments
 
-- Footwork I-III removes 10 percentage points of movement penalty per level.
-  Normal Defenders reach 60%, 70%, and 80% speed; Wood reaches 70%, 80%, and 90%.
+- Footwork I-III raises blocking movement speed to 60%, 70%, and 80%.
+- Fortification I-III adds 5 percentage points of guarded reduction per level.
 - Reprisal I-III adds its level as damage to the next melee hit after a parry.
 - Finesse I-III adds 0.5 melee damage per level while its Defender is equipped
   in the off hand. Finesse has Rare enchantment weight.
 - Reflexes I-III adds 2 ticks to the perfect-parry window per level.
-- Deflection I-III adds 5% per level to normal melee guarding or reduces other
-  damage by 10% per level while blocking. Perfect parries remain available.
-- 6th Sense I has a 10% chance to auto-parry direct melee attacks while a
-  Defender is equipped off hand. Any successful parry makes the attacker glow
-  for 5 seconds.
-- Deflection cannot be combined with Reflexes or 6th Sense.
+- Deflection I-III reduces guarded damage further while retaining perfect parries.
+- 6th Sense I has a chance to auto-parry direct melee attacks and makes an
+  attacker glow after any successful parry.
+- Defender enchantments can be combined without mutual exclusions.
 - Unbreaking, Mending, and standard sword enchantments are supported.
-- Enchantment descriptions appear on enchanted books, not applied Defenders.
-- Modpack authors can add safe optional enchantment registry IDs through the
-  `additionalAllowedEnchantments` configuration list.
-- A master switch and individual configuration switches can disable Defender
-  enchantments from generation and deactivate their effects without removing
-  their registry entries from existing worlds.
+- Descriptions appear on enchanted Defenders and enchanted books.
+- Defender-only enchantments declare both Forge anvil and enchanting-table
+  applicability. EnchantmentControl packs must also map their custom item type;
+  see [Blood Anvil compatibility](docs/BLOOD_ANVIL_COMPAT.md).
 
 ## Test commands
 
@@ -116,6 +96,7 @@ the `weapon_stats` category and applies to the equipped main-hand weapon.
     /give @p defenders:defender_flamed_dragonbone
     /give @p defenders:defender_living
     /enchant @p defenders:footwork 3
+    /enchant @p defenders:fortification 3
     /enchant @p defenders:reprisal 3
     /enchant @p defenders:finesse 3
     /enchant @p defenders:reflexes 3
@@ -124,14 +105,14 @@ the `weapon_stats` category and applies to the equipped main-hand weapon.
 
 ## Build
 
-Use Java 11 and the supplied Gradle wrapper:
+Use Java 8 and the supplied Gradle wrapper:
 
 ```powershell
 .\gradlew.bat clean build
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.12.2-1.1.2.jar`.
+`build/libs/defenders-1.12.2-1.1.3.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
