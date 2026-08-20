@@ -12,6 +12,7 @@ import net.minecraftforge.registries.RegistryObject;
 public final class ModEnchantments {
     public static final DeferredRegister<Enchantment> ENCHANTMENTS = DeferredRegister.create(ForgeRegistries.ENCHANTMENTS, DefendersMod.MOD_ID);
     public static final RegistryObject<Enchantment> FOOTWORK = register("footwork", Enchantment.Rarity.UNCOMMON, 3);
+    public static final RegistryObject<Enchantment> FORTIFICATION = register("fortification", Enchantment.Rarity.UNCOMMON, 3);
     public static final RegistryObject<Enchantment> REPRISAL = register("reprisal", Enchantment.Rarity.RARE, 3);
     public static final RegistryObject<Enchantment> FINESSE = register("finesse", Enchantment.Rarity.RARE, 3);
     public static final RegistryObject<Enchantment> REFLEXES = register("reflexes", Enchantment.Rarity.UNCOMMON, 3);

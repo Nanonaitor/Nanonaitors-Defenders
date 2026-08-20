@@ -14,6 +14,12 @@ public final class DefenderConfig {
     private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> MAIN_DAMAGE = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> OFFHAND_DAMAGE = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> OFFHAND_SPEED = new EnumMap<>(DefenderTier.class);
+    private static final Map<DefenderTier, ForgeConfigSpec.IntValue> ATTACK_LEVEL = new EnumMap<>(DefenderTier.class);
+    private static final Map<DefenderTier, ForgeConfigSpec.IntValue> DEFENSE_LEVEL = new EnumMap<>(DefenderTier.class);
+    private static final Map<DefenderTier, ForgeConfigSpec.IntValue> MAGIC_LEVEL = new EnumMap<>(DefenderTier.class);
+
+    public static final ForgeConfigSpec.BooleanValue ENABLE_SKILL_REQUIREMENTS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ENABLED_REQUIREMENT_SKILLS;
 
     public static final ForgeConfigSpec.IntValue PARRY_TICKS;
     public static final ForgeConfigSpec.IntValue PARRY_RECOVERY_TICKS;
@@ -41,12 +47,14 @@ public final class DefenderConfig {
 
     public static final ForgeConfigSpec.BooleanValue ENABLE_ALL_ENCHANTMENTS;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FOOTWORK;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_FORTIFICATION;
     public static final ForgeConfigSpec.BooleanValue ENABLE_REPRISAL;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FINESSE;
     public static final ForgeConfigSpec.BooleanValue ENABLE_REFLEXES;
     public static final ForgeConfigSpec.BooleanValue ENABLE_DEFLECTION;
     public static final ForgeConfigSpec.BooleanValue ENABLE_SIXTH_SENSE;
     public static final ForgeConfigSpec.DoubleValue FINESSE_DAMAGE_PER_LEVEL;
+    public static final ForgeConfigSpec.DoubleValue FORTIFICATION_REDUCTION_PER_LEVEL;
     public static final ForgeConfigSpec.IntValue REFLEXES_TICKS_PER_LEVEL;
     public static final ForgeConfigSpec.DoubleValue DEFLECTION_REDUCTION_PER_LEVEL;
     public static final ForgeConfigSpec.DoubleValue DEFLECTION_MELEE_REDUCTION_PER_LEVEL;
@@ -68,6 +76,21 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec SPEC;
 
     static {
+        B.comment("Optional Reskillable Reimagined requirements. These settings do nothing when that mod is absent.")
+            .push("skill_requirements");
+        ENABLE_SKILL_REQUIREMENTS = B.define("enableSkillRequirements", true);
+        ENABLED_REQUIREMENT_SKILLS = B.comment("Skills Defenders may require: attack, defense, magic.")
+            .defineListAllowEmpty(List.of("enabledSkills"), List.of("attack", "defense", "magic"),
+                value -> value instanceof String text && (text.equalsIgnoreCase("attack")
+                    || text.equalsIgnoreCase("defense") || text.equalsIgnoreCase("magic")));
+        for (DefenderTier tier : DefenderTier.values()) {
+            int defaultLevel = tier.defaultSkillRequirement();
+            ATTACK_LEVEL.put(tier, B.defineInRange(tier.id + "AttackLevel", defaultLevel, 0, 32767));
+            DEFENSE_LEVEL.put(tier, B.defineInRange(tier.id + "DefenseLevel", defaultLevel, 0, 32767));
+            MAGIC_LEVEL.put(tier, B.defineInRange(tier.id + "MagicLevel", tier == DefenderTier.GOLD ? 4 : 0, 0, 32767));
+        }
+        B.pop();
+
         B.push("combat");
         PARRY_TICKS = B.defineInRange("parryWindowTicks", 20, 1, 200);
         PARRY_RECOVERY_TICKS = B.defineInRange("parryRecoveryTicks", 10, 0, 200);
@@ -102,12 +125,14 @@ public final class DefenderConfig {
         B.push("enchantments");
         ENABLE_ALL_ENCHANTMENTS = B.define("enableAllDefenderEnchantments", true);
         ENABLE_FOOTWORK = B.define("enableFootwork", true);
+        ENABLE_FORTIFICATION = B.define("enableFortification", true);
         ENABLE_REPRISAL = B.define("enableReprisal", true);
         ENABLE_FINESSE = B.define("enableFinesse", true);
         ENABLE_REFLEXES = B.define("enableReflexes", true);
         ENABLE_DEFLECTION = B.define("enableDeflection", true);
         ENABLE_SIXTH_SENSE = B.define("enableSixthSense", true);
         FINESSE_DAMAGE_PER_LEVEL = B.defineInRange("finesseDamagePerLevel", .5, 0, 1024);
+        FORTIFICATION_REDUCTION_PER_LEVEL = B.defineInRange("fortificationReductionPerLevel", .05, 0, 1);
         REFLEXES_TICKS_PER_LEVEL = B.defineInRange("reflexesWindowTicksPerLevel", 2, 0, 100);
         DEFLECTION_REDUCTION_PER_LEVEL = B.defineInRange("deflectionReductionPerLevel", .10, 0, 1);
         DEFLECTION_MELEE_REDUCTION_PER_LEVEL = B.defineInRange("deflectionMeleeReductionPerLevel", .05, 0, 1);
@@ -149,6 +174,16 @@ public final class DefenderConfig {
     public static double mainHandSpeed(DefenderTier tier) {
         return MAINHAND_ATTACK_SPEED.get() + (tier == DefenderTier.GOLD ? GOLD_MAINHAND_SPEED_BONUS.get() : 0);
     }
+    public static int skillRequirement(DefenderTier tier, String skill) {
+        if (!ENABLE_SKILL_REQUIREMENTS.get() || skill == null
+            || ENABLED_REQUIREMENT_SKILLS.get().stream().noneMatch(skill::equalsIgnoreCase)) return 0;
+        return switch (skill.toLowerCase(java.util.Locale.ROOT)) {
+            case "attack" -> ATTACK_LEVEL.get(tier).get();
+            case "defense" -> DEFENSE_LEVEL.get(tier).get();
+            case "magic" -> MAGIC_LEVEL.get(tier).get();
+            default -> 0;
+        };
+    }
     public static double movementPenalty(DefenderTier tier) {
         return Math.max(0, BLOCK_MOVE_PENALTY.get() - (tier == DefenderTier.WOOD ? WOOD_MOVEMENT_BONUS.get() : 0));
     }
@@ -165,6 +200,7 @@ public final class DefenderConfig {
         if (!ENABLE_ALL_ENCHANTMENTS.get()) return false;
         return switch (id) {
             case "footwork" -> ENABLE_FOOTWORK.get();
+            case "fortification" -> ENABLE_FORTIFICATION.get();
             case "reprisal" -> ENABLE_REPRISAL.get();
             case "finesse" -> ENABLE_FINESSE.get();
             case "reflexes" -> ENABLE_REFLEXES.get();

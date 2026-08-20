@@ -27,6 +27,18 @@ public enum DefenderTier {
     public boolean isMyrmex(){return name().contains("MYRMEX")||name().contains("VENOM");}
     public boolean isVenom(){return this==DESERT_VENOM||this==JUNGLE_VENOM;}
     public boolean isDragonBlooded(){return this==FLAMED_DRAGONBONE||this==ICED_DRAGONBONE||this==ELECTRIC_DRAGONBONE;}
+    public int defaultSkillRequirement(){
+        return switch(this){
+            case STONE, LIVING, SENTIENT -> 0;
+            case WOOD -> 1;
+            case GOLD -> 2;
+            case COPPER, SILVER, BRONZE, UMBRIUM -> 4;
+            case IRON -> 8;
+            case STEEL, DESERT_MYRMEX, JUNGLE_MYRMEX, DESERT_VENOM, JUNGLE_VENOM -> 12;
+            case DIAMOND -> 16;
+            case NETHERITE, DRAGONBONE, FLAMED_DRAGONBONE, ICED_DRAGONBONE, ELECTRIC_DRAGONBONE -> 24;
+        };
+    }
     public double defaultOffhandAttackSpeed(){
         return switch(this){
             case WOOD, UMBRIUM, DIAMOND, LIVING -> .15;

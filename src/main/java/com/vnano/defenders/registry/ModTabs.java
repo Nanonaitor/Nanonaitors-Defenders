@@ -26,6 +26,7 @@ public final class ModTabs {
                     }
                 });
                 addBook(output, ModEnchantments.FOOTWORK);
+                addBook(output, ModEnchantments.FORTIFICATION);
                 addBook(output, ModEnchantments.REPRISAL);
                 addBook(output, ModEnchantments.FINESSE);
                 addBook(output, ModEnchantments.REFLEXES);

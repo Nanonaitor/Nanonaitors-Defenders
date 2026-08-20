@@ -26,14 +26,4 @@ public final class DefenderEnchantment extends Enchantment {
     @Override public boolean isTradeable() { return enabled(); }
     @Override public boolean isAllowedOnBooks() { return enabled(); }
 
-    @Override
-    protected boolean checkCompatibility(Enchantment other) {
-        if (other instanceof DefenderEnchantment defender) {
-            if ("deflection".equals(id)
-                && ("reflexes".equals(defender.id) || "sixth_sense".equals(defender.id))) return false;
-            if (("reflexes".equals(id) || "sixth_sense".equals(id))
-                && "deflection".equals(defender.id)) return false;
-        }
-        return super.checkCompatibility(other);
-    }
 }

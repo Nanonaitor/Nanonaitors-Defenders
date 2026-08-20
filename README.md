@@ -4,7 +4,7 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.2 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
+Version 1.1.3 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
 1.20.1 and Forge 47.4.18. Optional materials and effects activate only when
 their source mods are installed.
 
@@ -75,10 +75,12 @@ configurable.
   damage by 10% per level while blocking. Perfect parries remain available.
 - 6th Sense I: 10% chance to auto-parry direct melee attacks; successful parries
   make the attacker glow for 5 seconds.
+- Fortification I-III: adds 5 percentage points of sustained melee guard
+  reduction per level.
 
-Deflection cannot combine with Reflexes or 6th Sense. Unbreaking, Mending,
-standard sword enchantments, compatible Advanced Mending enchantments, and
-configured optional enchantments are supported.
+All Defender enchantments can be combined. Unbreaking, Mending, standard sword
+enchantments, compatible Advanced Mending enchantments, and configured optional
+enchantments are supported.
 
 ## Optional integrations
 
@@ -88,6 +90,7 @@ configured optional enchantments are supported.
 - SRP Spartans
 - Forgotten Nunchakus
 - Enchantment Descriptions
+- Reskillable Reimagined
 
 Missing optional mods do not prevent the vanilla, Copper, or Netherite tiers
 from loading. Optional Defender recipes use Forge mod-loaded conditions.
@@ -101,7 +104,10 @@ modpacks without parasite entities can enable progression from all kills.
 The generated `config/defenders-common.toml` controls parry timing and recovery,
 damage reduction, supported non-projectile damage categories, main/off-hand
 stats, movement, durability, sound volume, material traits, enchantments, and
-Living Defender evolution.
+Living Defender evolution. When Reskillable Reimagined is present, its first
+`skill_requirements` section also selects Attack, Defense, and Magic and sets
+the required level for every Defender tier. These settings do nothing when the
+skill mod is absent.
 
 ## Build
 
@@ -112,7 +118,7 @@ Use Java 17 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.20.1-1.1.2.jar`.
+`build/libs/defenders-1.20.1-1.1.3.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

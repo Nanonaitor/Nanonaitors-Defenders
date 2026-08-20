@@ -6,9 +6,9 @@ public final class DataGenerators {
  @SubscribeEvent public static void gather(GatherDataEvent e){e.getGenerator().addProvider(e.includeServer(),new Recipes(e.getGenerator().getPackOutput()));}
  private static final class Recipes extends RecipeProvider {
   Recipes(PackOutput out){super(out);} @Override protected void buildRecipes(Consumer<FinishedRecipe> out){
-   shaped(out,DefenderTier.WOOD,ItemTags.PLANKS,Items.OAK_PLANKS); shaped(out,DefenderTier.STONE,Tags.Items.COBBLESTONE,Items.COBBLESTONE);
-   shaped(out,DefenderTier.COPPER,Items.COPPER_INGOT,Items.COPPER_INGOT); shaped(out,DefenderTier.GOLD,Items.GOLD_INGOT,Items.GOLD_INGOT);
-   shaped(out,DefenderTier.IRON,Items.IRON_INGOT,Items.IRON_INGOT); shaped(out,DefenderTier.DIAMOND,Items.DIAMOND,Items.DIAMOND); netherite(out);
+   // Base recipes are hand-authored conditional recipes so Spartan handles
+   // replace sticks only when Spartan Weaponry is actually installed.
+   netherite(out);
   }
   private static void netherite(Consumer<FinishedRecipe> out){
    SmithingTransformRecipeBuilder.smithing(Ingredient.of(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE),Ingredient.of(ModItems.get(DefenderTier.DIAMOND).get()),Ingredient.of(Items.NETHERITE_INGOT),RecipeCategory.COMBAT,ModItems.get(DefenderTier.NETHERITE).get()).unlocks("has_netherite_ingot",has(Items.NETHERITE_INGOT)).save(out,new ResourceLocation(DefendersMod.MOD_ID,"defender_netherite"));

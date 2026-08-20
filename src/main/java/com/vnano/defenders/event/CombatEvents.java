@@ -81,7 +81,6 @@ public final class CombatEvents {
         boolean blocking = isBlocking(player);
         boolean melee = directMelee(event.getSource());
         int reflexes = ModEnchantments.level(ModEnchantments.REFLEXES, defender);
-        int deflection = ModEnchantments.level(ModEnchantments.DEFLECTION, defender);
         int sixthSense = ModEnchantments.level(ModEnchantments.SIXTH_SENSE, defender);
 
         long elapsed = now - data.getLong(START);
@@ -93,7 +92,7 @@ public final class CombatEvents {
             return;
         }
 
-        if (deflection == 0 && sixthSense > 0 && melee && event.getAmount() > 0
+        if (sixthSense > 0 && melee && event.getAmount() > 0
             && now >= data.getLong(PARRY_READY) && player.getRandom().nextDouble() < DefenderConfig.SIXTH_SENSE_CHANCE.get()) {
             perfectParry(event, player, defender, item.tier(),
                 (LivingEntity) event.getSource().getEntity(), true, now);
@@ -152,11 +151,15 @@ public final class CombatEvents {
         if (!(defender.getItem() instanceof ItemDefender item)) return;
         boolean baseAllowed = allowedDamage(source);
         int deflection = ModEnchantments.level(ModEnchantments.DEFLECTION, defender);
+        int fortification = ModEnchantments.level(ModEnchantments.FORTIFICATION, defender);
         if (!baseAllowed && deflection <= 0) return;
         double reduction = deflection * (directMelee(source)
             ? DefenderConfig.DEFLECTION_MELEE_REDUCTION_PER_LEVEL.get()
             : DefenderConfig.DEFLECTION_REDUCTION_PER_LEVEL.get());
-        if (baseAllowed) reduction += DefenderConfig.guardedReduction(item.tier());
+        if (baseAllowed) {
+            reduction += DefenderConfig.guardedReduction(item.tier())
+                + fortification * DefenderConfig.FORTIFICATION_REDUCTION_PER_LEVEL.get();
+        }
         reduction = Math.min(DefenderConfig.MAX_REDUCTION.get(), reduction);
         event.setAmount((float) (event.getAmount() * (1 - reduction)));
         damageDefender(defender, player, DefenderConfig.GUARDED_DURABILITY_COST.get());
