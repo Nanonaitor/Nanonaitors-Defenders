@@ -2,6 +2,7 @@ package com.vnano.defenders.item;
 
 import com.vnano.defenders.DefendersMod;
 import com.vnano.defenders.event.CombatEvents;
+import com.vnano.defenders.config.DefenderConfig;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -29,14 +30,14 @@ public final class ItemDefender extends Item {
     public static ItemAttributeModifiers attributes(DefenderTier tier){
         return ItemAttributeModifiers.builder()
             .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(BASE_ATTACK_DAMAGE_ID,
-                tier.mainHandDamage-1,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
+                DefenderConfig.mainHandDamage(tier)-1,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
             .add(Attributes.ATTACK_SPEED,new AttributeModifier(BASE_ATTACK_SPEED_ID,
-                (tier==DefenderTier.GOLD?2.0:1.8)-4,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
+                DefenderConfig.mainHandSpeed(tier)-4,AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.MAINHAND)
             .add(Attributes.ATTACK_DAMAGE,new AttributeModifier(
-                Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,"offhand_damage"),tier.offhandBonus,
+                Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,"offhand_damage"),DefenderConfig.offhandDamage(tier),
                 AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.OFFHAND)
             .add(Attributes.ATTACK_SPEED,new AttributeModifier(
-                Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,"offhand_speed"),tier.offhandSpeed(),
+                Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,"offhand_speed"),DefenderConfig.offhandSpeed(tier),
                 AttributeModifier.Operation.ADD_VALUE),EquipmentSlotGroup.OFFHAND).build();
     }
 

@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "defenders:footwork",
+    "defenders:fortification",
     "defenders:reprisal",
     "defenders:finesse",
     "defenders:reflexes",

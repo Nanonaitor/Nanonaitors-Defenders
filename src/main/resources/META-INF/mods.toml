@@ -5,12 +5,12 @@ issueTrackerURL="https://github.com/Nanonaitor/Nanonaitors-Defenders/issues"
 
 [[mods]]
 modId="defenders"
-version="1.1.1"
+version="1.1.3"
 displayName="Nanonaitor's Defenders"
 displayURL="https://www.curseforge.com/minecraft/mc-mods/nanonaitors-defenders"
 logoFile="assets/defenders/logo.png"
 authors="Nanonaitor"
-description='''Off-hand melee shield-weapons with perfect parries, active guarding, material identities, and configurable combat mechanics.'''
+description='''Off-hand melee shield-weapons with parries, active guarding, material identities, and configurable combat mechanics.'''
 
 [[dependencies.defenders]]
 modId="forge"

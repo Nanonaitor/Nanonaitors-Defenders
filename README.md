@@ -4,14 +4,14 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.1 of Nanonaitor's off-hand melee shield-weapons, ported to
+Version 1.1.3 of Nanonaitor's off-hand melee shield-weapons, ported to
 Minecraft 26.1.2 and Forge 64.0.12.
 
 ## Combat
 
 - Equip a Defender off hand and hold Use to guard.
-- Hits during the first second are perfectly parried for zero damage.
-- Perfect parries slow and expose the attacker, knock it back, play a clear
+- Hits during the opening parry window are parried for zero damage.
+- Parries slow and expose the attacker, knock it back, play a clear
   confirmation cue, and consume durability.
 - Continued guarding reduces incoming melee damage by 30% and consumes
   durability.
@@ -25,10 +25,11 @@ Minecraft 26.1.2 and Forge 64.0.12.
 ## Enchantments
 
 - Footwork I-III reduces the movement penalty while guarding.
-- Reprisal I-III empowers the next melee attack after a perfect parry.
+- Reprisal I-III empowers the next melee attack after a parry.
 - Finesse I-III adds 0.5 off-hand melee damage per level.
-- Reflexes I-III extends the perfect-parry window.
+- Reflexes I-III extends the parry window.
 - Deflection I-III improves damage reduction while blocking.
+- Fortification I-III improves sustained melee damage reduction.
 - 6th Sense I can automatically parry a melee attack and makes parried attackers
   glow.
 
@@ -37,9 +38,10 @@ enchantments.
 
 ## Configuration
 
-The generated common configuration controls parry timing, recovery, damage
-reduction, supported damage categories, movement penalties, durability costs,
-sound volume, and combat values.
+The generated common configuration controls parry timing and activation delay,
+recovery, optional effects applied on parry, damage reduction, supported damage
+categories, movement penalties, durability costs, sound volume, and compact
+per-material combat values.
 
 ## Version branches
 
@@ -55,7 +57,7 @@ Use Java 25 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-26.1.2-1.1.1.jar`.
+`build/libs/defenders-26.1.2-1.1.3.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

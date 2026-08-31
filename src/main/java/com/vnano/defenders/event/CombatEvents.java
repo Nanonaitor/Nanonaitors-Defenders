@@ -13,6 +13,7 @@ import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -20,6 +21,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.UseEffects;
+import net.minecraft.resources.Identifier;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.*;
 
@@ -47,26 +50,25 @@ public final class CombatEvents {
         int deflection=ModEnchantments.level(ModEnchantments.DEFLECTION,stack);
         int sixth=ModEnchantments.level(ModEnchantments.SIXTH_SENSE,stack);
         long elapsed=now-data.getLongOr(START,now);
-        if(blocking&&allowedDamage(event.getSource())&&elapsed>=0
-            &&elapsed<=DefenderConfig.PARRY_TICKS.get()+reflexes*2
-            &&now>=data.getLongOr(READY,0)){perfectParry(player,stack,defender.tier(),
+        if(blocking&&allowedDamage(event.getSource())&&elapsed>=DefenderConfig.PARRY_ACTIVATION_TICKS.get()
+            &&elapsed<=DefenderConfig.PARRY_ACTIVATION_TICKS.get()+DefenderConfig.PARRY_TICKS.get()+reflexes*2
+            &&now>=data.getLongOr(READY,0)){parry(player,stack,defender.tier(),
                 event.getSource().getEntity() instanceof LivingEntity living&&melee?living:null,sixth>0,now);return true;}
         if(deflection==0&&sixth>0&&melee&&event.getAmount()>0&&now>=data.getLongOr(READY,0)
-            &&player.getRandom().nextDouble()<.10){perfectParry(player,stack,defender.tier(),
+            &&player.getRandom().nextDouble()<.10){parry(player,stack,defender.tier(),
                 (LivingEntity)event.getSource().getEntity(),true,now);return true;}
         return false;
     }
 
-    private static void perfectParry(Player player,ItemStack stack,
+    private static void parry(Player player,ItemStack stack,
             DefenderTier tier,LivingEntity attacker,boolean glow,long now){
         player.getPersistentData().putLong(READY,now+DefenderConfig.PARRY_RECOVERY_TICKS.get());
         damage(stack,player,DefenderConfig.PARRY_COST.get());
         if(attacker!=null){int duration=DefenderConfig.DEBUFF_TICKS.get()+(tier==DefenderTier.DIAMOND?20:0);
-            attacker.addEffect(new MobEffectInstance(MobEffects.SLOWNESS,duration,2));
-            attacker.addEffect(new MobEffectInstance(ModEffects.VULNERABLE.getHolder().orElseThrow(),duration,0));
+            int vulnerableDuration=applyConfiguredParryEffects(attacker,tier);
             if(glow)attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING,100,0));
-            attacker.getPersistentData().putString(VULN_BY,player.getUUID().toString());
-            attacker.getPersistentData().putLong(VULN_UNTIL,now+duration);
+            if(vulnerableDuration>0){attacker.getPersistentData().putString(VULN_BY,player.getUUID().toString());
+                attacker.getPersistentData().putLong(VULN_UNTIL,now+vulnerableDuration);}
             double kb=DefenderConfig.KNOCKBACK.get()+(tier==DefenderTier.STONE?.2:0);
             attacker.knockback(kb,player.getX()-attacker.getX(),player.getZ()-attacker.getZ());}
         int reprisal=ModEnchantments.level(ModEnchantments.REPRISAL,stack);
@@ -78,15 +80,28 @@ public final class CombatEvents {
             attacker==null?player.getZ():attacker.getZ(),14,.25,.35,.25,.08);
     }
 
+    private static int applyConfiguredParryEffects(LivingEntity attacker,DefenderTier tier){
+        if(!DefenderConfig.ENABLE_PARRY_POTION_EFFECTS.get())return 0;int vulnerableDuration=0;
+        for(String entry:DefenderConfig.PARRY_POTION_EFFECTS.get())try{String[] values=entry.split(",");
+            if(values.length!=3)continue;Identifier id=Identifier.tryParse(values[0].trim());if(id==null)continue;
+            var holder=ForgeRegistries.MOB_EFFECTS.getHolder(id);if(holder.isEmpty())continue;MobEffect effect=holder.get().value();
+            int level=Math.max(1,Integer.parseInt(values[1].trim()));int configured=Math.max(1,Integer.parseInt(values[2].trim()));
+            int duration=configured+(tier==DefenderTier.DIAMOND?20:0);
+            attacker.addEffect(new MobEffectInstance(holder.get(),duration,level-1));
+            if(effect==ModEffects.VULNERABLE.get())vulnerableDuration=duration;
+        }catch(RuntimeException ignored){}return vulnerableDuration;}
+
     public static void onHurt(LivingHurtEvent event){
         DamageSource source=event.getSource();
         if(directMelee(source)&&source.getEntity() instanceof Player attacker)applyOffense(event,attacker);
         if(!(event.getEntity() instanceof Player player)||!isBlocking(player)||voidDamage(source))return;
         ItemStack stack=player.getOffhandItem(); if(!(stack.getItem() instanceof ItemDefender defender))return;
         boolean base=allowedDamage(source); int deflection=ModEnchantments.level(ModEnchantments.DEFLECTION,stack);
+        int fortification=ModEnchantments.level(ModEnchantments.FORTIFICATION,stack);
         if(!base&&deflection<=0)return;
         double reduction=deflection*.10+(directMelee(source)?deflection*.05:0);
         if(base)reduction+=DefenderConfig.GUARDED_REDUCTION.get();
+        if(base&&directMelee(source))reduction+=fortification*DefenderConfig.FORTIFICATION_REDUCTION.get();
         reduction=Math.min(DefenderConfig.MAX_REDUCTION.get(),reduction);
         event.setAmount((float)(event.getAmount()*(1-reduction)));
         damage(stack,player,DefenderConfig.GUARD_COST.get());

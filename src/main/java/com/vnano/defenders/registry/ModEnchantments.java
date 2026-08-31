@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 public final class ModEnchantments {
-    public static final ResourceKey<Enchantment> FOOTWORK=key("footwork"), REPRISAL=key("reprisal"),
+    public static final ResourceKey<Enchantment> FOOTWORK=key("footwork"), FORTIFICATION=key("fortification"), REPRISAL=key("reprisal"),
         FINESSE=key("finesse"), REFLEXES=key("reflexes"), DEFLECTION=key("deflection"),
         SIXTH_SENSE=key("sixth_sense");
     private static ResourceKey<Enchantment> key(String id){return ResourceKey.create(Registries.ENCHANTMENT,Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,id));}
