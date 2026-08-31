@@ -134,6 +134,7 @@ public final class ItemDefender extends Item {
     @Override
     public boolean canApplyAtEnchantingTable(ItemStack stack, Enchantment enchantment) {
         return enchantment == Enchantments.UNBREAKING
+            || enchantment == Enchantments.MENDING
             || enchantment == Enchantments.SHARPNESS
             || enchantment == Enchantments.SMITE
             || enchantment == Enchantments.BANE_OF_ARTHROPODS
@@ -148,6 +149,18 @@ public final class ItemDefender extends Item {
             || enchantment == ModEnchantments.REFLEXES
             || enchantment == ModEnchantments.DEFLECTION
             || enchantment == ModEnchantments.SIXTH_SENSE;
+    }
+
+    /**
+     * Defender durability is always spent through ItemStack#damageItem. That
+     * vanilla path applies Unbreaking before damage is committed, while the
+     * vanilla XP pickup handler repairs any damaged stack carrying Mending.
+     * Keep enchanted-book/anvil application enabled so both durability
+     * enchantments work even though Defenders are custom Item instances.
+     */
+    @Override
+    public boolean isBookEnchantable(ItemStack stack, ItemStack book) {
+        return true;
     }
 
     @Override

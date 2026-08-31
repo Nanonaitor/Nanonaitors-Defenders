@@ -4,7 +4,7 @@
   <img src="media/defenders-logo.png" alt="Defenders logo" width="256">
 </p>
 
-Version 1.1.3 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
+Version 1.1.4 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
 vanilla Forge or enables its optional RLCraft/Dregora materials when their mods
 and ingredients are present.
 
@@ -12,7 +12,7 @@ and ingredients are present.
 
 - Hold a Defender in the off hand and right-click to guard.
 - A permitted hit in the first 20 ticks is perfectly parried for zero damage.
-- Perfect parries apply Slowness III and personal Vulnerable for 40 ticks,
+- Parries apply Slowness III and personal Vulnerable for 40 ticks,
   knock back the attacker, play a sound/particle cue, and cost 2 durability.
 - Later permitted hits are reduced by 30% and cost 1 durability.
 - Only direct melee damage is permitted by default. Projectiles cannot be
@@ -53,16 +53,16 @@ nearest 0.5. Every value and attack speed can be changed in the config.
   and Magic requirements. The defaults match comparable equipment tiers; each
   skill can be disabled globally or assigned a different level per Defender tier
   under `skill_requirements` in `config/defenders.cfg`.
-- Silver adds 2 main-hand damage against undead and perfect parries deal 1
+- Silver adds 2 main-hand damage against undead and parries deal 1
   damage to undead attackers.
 - All Myrmex variants add 4 main-hand damage against non-arthropods and retain
   Ice and Fire's separate Death Worm handling.
 - Dragon-blooded variants apply their native fire, frozen, or chain-lightning
-  behavior on main-hand hits and perfect parries.
+  behavior on main-hand hits and parries.
 - Desert and Jungle Myrmex Stinger variants apply Poison III for 10 seconds on
-  main-hand hits and perfect parries. Their recipes replace the top chitin in
+  main-hand hits and parries. Their recipes replace the top chitin in
   the normal Myrmex Defender recipe with a Myrmex Stinger.
-- Living perfect parries apply Immalleable I for 5 seconds. Sentient also
+- Living parries apply Immalleable I for 5 seconds. Sentient also
   applies Viral I for 5 seconds.
 - Living Defenders record defeated parasites' maximum health in the native
   `srpkills` NBT value, use SRP's native point display, and evolve in the same hand slot at SRP's configured
@@ -79,8 +79,8 @@ nearest 0.5. Every value and attack speed can be changed in the config.
 - Reprisal I-III adds its level as damage to the next melee hit after a parry.
 - Finesse I-III adds 0.5 melee damage per level while its Defender is equipped
   in the off hand. Finesse has Rare enchantment weight.
-- Reflexes I-III adds 2 ticks to the perfect-parry window per level.
-- Deflection I-III reduces guarded damage further while retaining perfect parries.
+- Reflexes I-III adds 4 ticks (0.2 seconds) to the parry window per level.
+- Deflection I-III reduces guarded damage further while retaining parries.
 - 6th Sense I has a chance to auto-parry direct melee attacks and makes an
   attacker glow after any successful parry.
 - Defender enchantments can be combined without mutual exclusions.
@@ -112,7 +112,7 @@ Use Java 8 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.12.2-1.1.3.jar`.
+`build/libs/defenders-1.12.2-1.1.4.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

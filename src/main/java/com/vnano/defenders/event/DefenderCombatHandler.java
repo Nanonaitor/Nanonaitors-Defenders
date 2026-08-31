@@ -22,6 +22,8 @@ import net.minecraft.inventory.EntityEquipmentSlot;
 import net.minecraft.item.ItemStack;
 import net.minecraft.nbt.NBTTagCompound;
 import net.minecraft.potion.PotionEffect;
+import net.minecraft.potion.Potion;
+import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.DamageSource;
 import net.minecraft.util.EnumHand;
 import net.minecraft.util.EnumParticleTypes;
@@ -92,8 +94,8 @@ public final class DefenderCombatHandler {
             + reflexes * DefenderConfig.reflexesWindowTicksPerLevel;
 
         if (blocking && isAllowedDamage(event.getSource())
-            && elapsed >= 0
-            && elapsed <= parryWindow
+            && elapsed >= DefenderConfig.parryActivationTicks
+            && elapsed <= DefenderConfig.parryActivationTicks + parryWindow
             && now >= data.getLong(NBT_PARRY_READY)
             && defenderStack.getItem() instanceof ItemDefender) {
             Entity sourceEntity = event.getSource().getTrueSource();
@@ -106,10 +108,10 @@ public final class DefenderCombatHandler {
             // Cancel before vanilla reaches its hurt feedback and damage pipeline.
             event.setCanceled(true);
             data.setLong(NBT_PARRY_READY, now + DefenderConfig.parryRecoveryTicks);
-            if (DefenderConfig.perfectParryDurabilityCost > 0) {
-                defenderStack.damageItem(DefenderConfig.perfectParryDurabilityCost, player);
+            if (DefenderConfig.parryDurabilityCost > 0) {
+                defenderStack.damageItem(DefenderConfig.parryDurabilityCost, player);
             }
-            applyPerfectParry(player, attacker, tier, reprisal, sixthSense > 0, now);
+            applyParry(player, attacker, tier, reprisal, sixthSense > 0, now);
             return;
         }
 
@@ -121,10 +123,10 @@ public final class DefenderCombatHandler {
             int reprisal = ModEnchantments.getLevel(ModEnchantments.REPRISAL, defenderStack);
             event.setCanceled(true);
             data.setLong(NBT_PARRY_READY, now + DefenderConfig.parryRecoveryTicks);
-            if (DefenderConfig.perfectParryDurabilityCost > 0) {
-                defenderStack.damageItem(DefenderConfig.perfectParryDurabilityCost, player);
+            if (DefenderConfig.parryDurabilityCost > 0) {
+                defenderStack.damageItem(DefenderConfig.parryDurabilityCost, player);
             }
-            applyPerfectParry(player, attacker, tier, reprisal, true, now);
+            applyParry(player, attacker, tier, reprisal, true, now);
             return;
         }
 
@@ -242,20 +244,21 @@ public final class DefenderCombatHandler {
         }
     }
 
-    private static void applyPerfectParry(EntityPlayer defender, EntityLivingBase attacker,
+    private static void applyParry(EntityPlayer defender, EntityLivingBase attacker,
                                           DefenderTier tier, int reprisal,
                                           boolean applyGlow, long now) {
         if (attacker != null) {
-            attacker.addPotionEffect(new PotionEffect(MobEffects.SLOWNESS, DefenderConfig.debuffDurationTicks, 2));
-            attacker.addPotionEffect(new PotionEffect(ModContent.VULNERABLE, DefenderConfig.debuffDurationTicks, 0));
+            int vulnerableDuration = applyConfiguredParryEffects(attacker);
             if (applyGlow) {
                 attacker.addPotionEffect(new PotionEffect(MobEffects.GLOWING,
                     DefenderConfig.sixthSenseGlowDurationTicks, 0));
             }
-            NBTTagCompound attackerData = attacker.getEntityData();
-            attackerData.setUniqueId(NBT_VULNERABLE_BY, defender.getUniqueID());
-            attackerData.setLong(NBT_VULNERABLE_UNTIL, now + DefenderConfig.debuffDurationTicks);
-            CompatEffects.applyPerfectParry(tier, attacker, defender);
+            if (vulnerableDuration > 0) {
+                NBTTagCompound attackerData = attacker.getEntityData();
+                attackerData.setUniqueId(NBT_VULNERABLE_BY, defender.getUniqueID());
+                attackerData.setLong(NBT_VULNERABLE_UNTIL, now + vulnerableDuration);
+            }
+            CompatEffects.applyParry(tier, attacker, defender);
         }
 
         if (reprisal > 0) {
@@ -279,6 +282,27 @@ public final class DefenderCombatHandler {
                 attacker == null ? defender.posZ : attacker.posZ,
                 14, 0.25D, 0.35D, 0.25D, 0.08D);
         }
+    }
+
+    private static int applyConfiguredParryEffects(EntityLivingBase attacker) {
+        if (!DefenderConfig.enableParryPotionEffects) return 0;
+        int vulnerableDuration = 0;
+        for (String entry : DefenderConfig.parryPotionEffects) {
+            try {
+                String[] values = entry.split(",");
+                if (values.length != 3) continue;
+                ResourceLocation id = new ResourceLocation(values[0].trim());
+                Potion potion = Potion.REGISTRY.getObject(id);
+                if (potion == null) continue;
+                int level = Math.max(1, Integer.parseInt(values[1].trim()));
+                int duration = Math.max(1, Integer.parseInt(values[2].trim()));
+                attacker.addPotionEffect(new PotionEffect(potion, duration, level - 1));
+                if (potion == ModContent.VULNERABLE) vulnerableDuration = duration;
+            } catch (RuntimeException ignored) {
+                // Invalid user entries are ignored so a typo cannot prevent the game from loading.
+            }
+        }
+        return vulnerableDuration;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

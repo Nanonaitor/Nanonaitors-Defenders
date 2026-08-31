@@ -63,7 +63,7 @@ public final class CompatEffects {
         applyElement(tier, target, attacker, false);
     }
 
-    public static void applyPerfectParry(DefenderTier tier, EntityLivingBase attacker, EntityLivingBase defender) {
+    public static void applyParry(DefenderTier tier, EntityLivingBase attacker, EntityLivingBase defender) {
         if (tier == DefenderTier.SILVER && DefenderConfig.enableSilverUndeadDamage
             && attacker.getCreatureAttribute() == EnumCreatureAttribute.UNDEAD) {
             attacker.attackEntityFrom(DamageSource.GENERIC, DefenderConfig.silverUndeadParryDamage);

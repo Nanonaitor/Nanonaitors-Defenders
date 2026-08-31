@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.1.4 - Configurability and enchantment clarity
+
+- Added configurable parry activation delay and configurable potion effects
+  applied to attackers on a successful parry.
+- Consolidated material combat statistics into an easier-to-edit config list.
+- Removed the word "perfect" from parry terminology in tooltips, configuration,
+  documentation, and internal names where save compatibility permits.
+- Clarified the Footwork, Fortification, Reprisal, and Finesse descriptions.
+- Buffed Reflexes from 0.1 to 0.2 seconds of additional parry time per level.
+
 ## 1.1.3 - Compatibility and progression update
 
 - Added optional Spartan Weaponry handles and Spartan and Fire witherbone handles
@@ -59,17 +69,17 @@
   direct-melee attack while its Defender is equipped off hand.
 - Manual and automatic parries with 6th Sense apply vanilla Glowing to the
   attacker for a configurable 5 seconds.
-- Auto-parries use normal perfect-parry durability and recovery costs.
+- Auto-parries use normal parry durability and recovery costs.
 - Added a dedicated configuration switch for 6th Sense availability.
 - Added a master switch and individual switches for Defender enchantments.
 - Disabled enchantments no longer generate on books or enchanting tables and
   provide no effects, while remaining registered for save compatibility.
-- Added Reflexes I-III, extending the perfect-parry window by two ticks per level.
+- Added Reflexes I-III, originally extending the parry window by two ticks per level.
 - Added Deflection I-III, adding 5% reduction per level to normal melee guard
   or reducing other damage by 10% per level while blocking. Deflection retains
-  normal perfect parries.
-- Projectiles can no longer be enabled for perfect parries through configuration.
-- Added configurable perfect-parry sound volume.
+  normal parries.
+- Projectiles can no longer be enabled for parries through configuration.
+- Added configurable parry sound volume.
 - Added a registry-ID allow-list for optional modpack enchantment compatibility.
 - Added explicit vanilla Mending and Unbreaking support.
 - Added optional So Many Enchantments Advanced Mending compatibility by registry
@@ -90,7 +100,7 @@
 - Added Wood, Stone, Gold, Iron, and Diamond Defenders.
 - Added optional Bronze, Steel, Silver, Umbrium, Dragonbone, dragon-blooded,
   Myrmex, Myrmex Stinger, Living, and Sentient variants.
-- Added perfect parries, sustained melee guarding, attacks while blocking,
+- Added parries, sustained melee guarding, attacks while blocking,
   durability costs, and configurable 50% blocking movement speed.
 - Added configurable main-hand and off-hand combat values.
 - Added Footwork, Fortification, Reprisal, and Finesse enchantments.
