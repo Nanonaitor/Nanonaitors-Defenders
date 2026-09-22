@@ -22,23 +22,8 @@ public abstract class MinecraftMixin {
             && player.getOffhandItem().getItem() instanceof ItemDefender;
     }
 
-    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
-    private void defenders$prioritizeOffhandGuard(CallbackInfo callback) {
-        Minecraft minecraft = (Minecraft) (Object) this;
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.gameMode == null || player.isUsingItem()
-            || !(player.getOffhandItem().getItem() instanceof ItemDefender)) return;
-
-        // Entity interaction and main-hand use normally run before off-hand use.
-        // Give the Defender priority when a target would swallow the input, and
-        // when the main hand is another Defender so it cannot emit a fake swing.
-        boolean targetInReach = minecraft.hitResult instanceof EntityHitResult;
-        boolean dualDefenders = player.getMainHandItem().getItem() instanceof ItemDefender;
-        if (!targetInReach && !dualDefenders) return;
-
-        minecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
-        callback.cancel();
-    }
+    // Do not intercept startUseItem at HEAD. Vanilla must try entity/block
+    // interactions and main-hand item use before falling back to offhand guard.
 
     @Redirect(method = "handleKeybinds", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))

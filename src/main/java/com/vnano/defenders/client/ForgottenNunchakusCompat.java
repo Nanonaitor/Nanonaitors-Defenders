@@ -32,11 +32,8 @@ public final class ForgottenNunchakusCompat {
         if (player == null || minecraft.gameMode == null || !isForgottenNunchaku(player.getMainHandItem())
             || !(player.getOffhandItem().getItem() instanceof ItemDefender)) return;
 
-        // Minecraft and Forgotten Nunchakus can both suppress offhand use while
-        // left-click is held. Address the offhand directly so guarding can begin.
-        if (minecraft.options.keyUse.isDown() && !player.isUsingItem()) {
-            minecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
-        }
+        // Guard activation belongs to Minecraft's normal interaction pipeline.
+        // Calling useItem here bypasses trading, block use and main-hand use.
 
         // Forgotten Nunchakus intentionally skips its inventory-tick auto-attack
         // whenever the player is using an item. Reproduce its guarded attack path

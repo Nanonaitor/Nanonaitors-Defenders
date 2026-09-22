@@ -44,7 +44,8 @@ public final class ItemDefender extends Item {
     @Override
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (hand != InteractionHand.OFF_HAND) return InteractionResultHolder.fail(stack);
+        // A main-hand Defender has no use action; PASS lets vanilla try offhand.
+        if (hand != InteractionHand.OFF_HAND) return InteractionResultHolder.pass(stack);
         CombatEvents.beginBlocking(player);
         player.startUsingItem(hand);
         return InteractionResultHolder.consume(stack);
