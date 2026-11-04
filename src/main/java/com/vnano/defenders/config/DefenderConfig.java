@@ -3,23 +3,17 @@ package com.vnano.defenders.config;
 import com.vnano.defenders.item.DefenderTier;
 import java.io.File;
 import java.util.EnumMap;
-import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import net.minecraftforge.common.config.Configuration;
+import net.minecraftforge.common.config.Property;
 
 public final class DefenderConfig {
+    private static File configFile;
+    private static Configuration configuration;
     private static final Map<DefenderTier, Double> MAIN_DAMAGE = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, Double> OFFHAND_DAMAGE = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, Double> OFFHAND_ATTACK_SPEED = new EnumMap<>(DefenderTier.class);
-    private static final Map<DefenderTier, Integer> ATTACK_LEVEL = new EnumMap<>(DefenderTier.class);
-    private static final Map<DefenderTier, Integer> DEFENSE_LEVEL = new EnumMap<>(DefenderTier.class);
-    private static final Map<DefenderTier, Integer> MAGIC_LEVEL = new EnumMap<>(DefenderTier.class);
-    private static final Set<String> ENABLED_REQUIREMENT_SKILLS = new HashSet<>();
-
-    public static boolean enableSkillRequirements = true;
-
     public static int parryWindowTicks = 20, parryActivationTicks, parryRecoveryTicks = 10, debuffDurationTicks = 40;
     public static int parryDurabilityCost = 2, guardedHitDurabilityCost = 1, mainHandHitDurabilityCost = 1;
     public static boolean enableParryPotionEffects = true;
@@ -76,49 +70,11 @@ public final class DefenderConfig {
             ? OFFHAND_ATTACK_SPEED.get(tier) : tier.defaultOffhandAttackSpeed();
     }
 
-    public static int getSkillRequirement(DefenderTier tier, String skill) {
-        if (!enableSkillRequirements || skill == null
-            || !ENABLED_REQUIREMENT_SKILLS.contains(skill.toLowerCase(Locale.ROOT))) return 0;
-        Map<DefenderTier, Integer> values;
-        switch (skill.toLowerCase(Locale.ROOT)) {
-            case "attack": values = ATTACK_LEVEL; break;
-            case "defense": values = DEFENSE_LEVEL; break;
-            case "magic": values = MAGIC_LEVEL; break;
-            default: return 0;
-        }
-        Integer value = values.get(tier);
-        return value == null ? 0 : value;
-    }
-
     public static void load(File file) {
-        Configuration c = new Configuration(file);
+        configFile = file;
+        configuration = new Configuration(file);
+        Configuration c = configuration;
         c.load();
-
-        String skillCategory = "skill_requirements";
-        c.setCategoryComment(skillCategory,
-            "Optional Reskillable requirements. These settings do nothing when Reskillable is absent. "
-                + "Set a level to 0 or remove a skill from enabledSkills to disable that requirement.");
-        enableSkillRequirements = c.getBoolean("enableSkillRequirements", skillCategory, true,
-            "Apply the configured Defender requirements when Reskillable is installed.");
-        ENABLED_REQUIREMENT_SKILLS.clear();
-        for (String skill : c.getStringList("enabledSkills", skillCategory,
-            new String[] {"attack", "defense", "magic"},
-            "Skills Defenders may require. Supported values: attack, defense, magic.")) {
-            if (skill != null) ENABLED_REQUIREMENT_SKILLS.add(skill.trim().toLowerCase(Locale.ROOT));
-        }
-        ATTACK_LEVEL.clear();
-        DEFENSE_LEVEL.clear();
-        MAGIC_LEVEL.clear();
-        for (DefenderTier tier : DefenderTier.values()) {
-            int defaultLevel = tier.skillRequirement();
-            ATTACK_LEVEL.put(tier, c.getInt(tier.id + "AttackLevel", skillCategory,
-                defaultLevel, 0, 32767, "Attack level required for the " + tier.id + " Defender."));
-            DEFENSE_LEVEL.put(tier, c.getInt(tier.id + "DefenseLevel", skillCategory,
-                defaultLevel, 0, 32767, "Defense level required for the " + tier.id + " Defender."));
-            int defaultMagic = tier == DefenderTier.GOLD ? 4 : 0;
-            MAGIC_LEVEL.put(tier, c.getInt(tier.id + "MagicLevel", skillCategory,
-                defaultMagic, 0, 32767, "Magic level required for the " + tier.id + " Defender."));
-        }
 
         c.setCategoryComment("combat", "Core Defender timing and guarding settings. Twenty ticks equal one second.");
         parryActivationTicks = c.getInt("parryActivationTicks", "combat", 0, 0, 200,
@@ -169,10 +125,14 @@ public final class DefenderConfig {
         blockArmorBypassing = c.getBoolean("blockArmorBypassing", "damage_types", false, "Enable armor-bypassing sources.");
         retaliateAgainstIndirectAttacker = c.getBoolean("retaliateAgainstIndirectAttacker", "damage_types", false, "Debuff a projectile owner's living source.");
 
-        enableSpartanMaterials = c.getBoolean("enableSpartanMaterials", "compatibility", true, "Enable Bronze, Silver and Steel when available.");
-        enableDefiledLands = c.getBoolean("enableDefiledLands", "compatibility", true, "Enable Umbrium when available.");
-        enableIceAndFire = c.getBoolean("enableIceAndFire", "compatibility", true, "Enable Dragonbone and Myrmex when available.");
-        enableSRParasites = c.getBoolean("enableSRParasites", "compatibility", true, "Enable Living and Sentient when available.");
+        enableSpartanMaterials = restartBoolean(c, "enableSpartanMaterials", "compatibility", true,
+            "Enable Bronze, Silver and Steel when available.");
+        enableDefiledLands = restartBoolean(c, "enableDefiledLands", "compatibility", true,
+            "Enable Umbrium when available.");
+        enableIceAndFire = restartBoolean(c, "enableIceAndFire", "compatibility", true,
+            "Enable Dragonbone and Myrmex when available.");
+        enableSRParasites = restartBoolean(c, "enableSRParasites", "compatibility", true,
+            "Enable Living and Sentient when available.");
 
         enableSilverUndeadDamage = c.getBoolean("silverUndeadDamage", "special_effects", true, "Silver adds 2 main-hand damage and deals 1 parry damage to undead.");
         enableSteelNetherBane = c.getBoolean("steelNetherBane", "special_effects", true,
@@ -234,6 +194,21 @@ public final class DefenderConfig {
         }
         parseMaterialStats(materialStats);
         if (c.hasChanged()) c.save();
+    }
+
+    public static void reload() {
+        if (configFile != null) load(configFile);
+    }
+
+    public static Configuration getConfiguration() {
+        return configuration;
+    }
+
+    private static boolean restartBoolean(Configuration config, String name, String category,
+                                          boolean defaultValue, String comment) {
+        Property property = config.get(category, name, defaultValue, comment);
+        property.setRequiresMcRestart(true);
+        return property.getBoolean();
     }
 
     private static void parseMaterialStats(String[] entries) {

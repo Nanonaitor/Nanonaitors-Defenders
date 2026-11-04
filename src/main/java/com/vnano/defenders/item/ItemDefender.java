@@ -13,6 +13,7 @@ import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import javax.annotation.Nullable;
+import net.minecraft.client.gui.GuiScreen;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -175,65 +176,21 @@ public final class ItemDefender extends Item {
 
     @Override
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
-        tooltip.add(TextFormatting.AQUA + "Parry within 1 second of blocking.");
-        tooltip.add(TextFormatting.BLUE + "Reduce Melee Damage When Blocking");
+        tooltip.add(TextFormatting.GOLD + "Hold use to parry, then continue holding to guard.");
+        if (!GuiScreen.isShiftKeyDown()) {
+            tooltip.add(TextFormatting.DARK_GRAY + "Hold " + TextFormatting.AQUA
+                + "SHIFT" + TextFormatting.DARK_GRAY + " for details");
+            return;
+        }
+        tooltip.add(TextFormatting.GRAY + "Parry window: " + seconds(DefenderConfig.parryWindowTicks)
+            + " secs; guard reduces damage by " + value(DefenderConfig.guardedReduction * 100.0D) + "%.");
         if (!DefenderConfig.blockAllDamage && !DefenderConfig.blockProjectiles) {
-            tooltip.add(TextFormatting.DARK_GRAY + "Cannot parry ranged damage");
+            tooltip.add(TextFormatting.RED + "Cannot parry ranged damage.");
         }
-        if (tier == DefenderTier.DRAGONBONE) {
-            tooltip.add(TextFormatting.GRAY.toString() + TextFormatting.ITALIC + "Funny you should say that...");
-        }
-        addMaterialEffectTooltips(tooltip);
         if (tier == DefenderTier.LIVING && DefenderConfig.showEvolutionProgress && stack.hasTagCompound()) {
-            tooltip.add(TextFormatting.BLUE + "--->" + stack.getTagCompound().getInteger("srpkills"));
-            tooltip.add(TextFormatting.BLUE.toString());
+            tooltip.add(TextFormatting.GRAY + "Evolution progress: "
+                + stack.getTagCompound().getInteger("srpkills") + ".");
         }
-    }
-
-    private void addMaterialEffectTooltips(List<String> tooltip) {
-        if (tier == DefenderTier.SILVER && DefenderConfig.enableSilverUndeadDamage) {
-            addEffect(tooltip, "tooltip.defenders.silver", value(DefenderConfig.silverUndeadMainHandBonus),
-                value(DefenderConfig.silverUndeadParryDamage));
-        }
-        if (tier == DefenderTier.STEEL && DefenderConfig.enableSteelNetherBane) {
-            addEffect(tooltip, "tooltip.defenders.steel", value(DefenderConfig.steelNetherBaneParryDamage));
-        }
-        if (tier.isMyrmex() && DefenderConfig.enableMyrmexCreatureDamage) {
-            addEffect(tooltip, "tooltip.defenders.myrmex", value(DefenderConfig.myrmexNonArthropodBonus),
-                value(DefenderConfig.myrmexDeathWormBonus));
-        }
-        if (tier.isVenom() && DefenderConfig.enableVenomParryPoison) {
-            addEffect(tooltip, "tooltip.defenders.stinger", level(DefenderConfig.venomAmplifier),
-                seconds(DefenderConfig.venomDurationTicks));
-        }
-        if ((DefenderConfig.enableElementalMainHandEffects || DefenderConfig.enableElementalParryEffects)
-            && tier == DefenderTier.FLAMED_DRAGONBONE) {
-            addEffect(tooltip, "tooltip.defenders.flamed", value(DefenderConfig.flameDurationSeconds),
-                value(DefenderConfig.dragonOpposedElementBonus));
-        }
-        if ((DefenderConfig.enableElementalMainHandEffects || DefenderConfig.enableElementalParryEffects)
-            && tier == DefenderTier.ICED_DRAGONBONE) {
-            addEffect(tooltip, "tooltip.defenders.iced", seconds(DefenderConfig.frozenDurationTicks),
-                level(DefenderConfig.iceDebuffAmplifier), seconds(DefenderConfig.iceDebuffDurationTicks),
-                value(DefenderConfig.dragonOpposedElementBonus));
-        }
-        if ((DefenderConfig.enableElementalMainHandEffects || DefenderConfig.enableElementalParryEffects)
-            && tier == DefenderTier.ELECTRIC_DRAGONBONE) {
-            addEffect(tooltip, "tooltip.defenders.electric", value(DefenderConfig.lightningDragonBonus));
-        }
-        if (DefenderConfig.enableLivingParryEffects && tier == DefenderTier.LIVING) {
-            addEffect(tooltip, "tooltip.defenders.living", level(DefenderConfig.immalleableAmplifier),
-                seconds(DefenderConfig.livingEffectDurationTicks));
-        }
-        if (DefenderConfig.enableLivingParryEffects && tier == DefenderTier.SENTIENT) {
-            addEffect(tooltip, "tooltip.defenders.sentient", level(DefenderConfig.immalleableAmplifier),
-                level(DefenderConfig.viralAmplifier), seconds(DefenderConfig.livingEffectDurationTicks));
-        }
-    }
-
-    private static void addEffect(List<String> tooltip, String key, Object... values) {
-        tooltip.add(TextFormatting.DARK_GREEN
-            + net.minecraft.util.text.translation.I18n.translateToLocalFormatted(key, values));
     }
 
     private static String seconds(int ticks) {
@@ -244,12 +201,6 @@ public final class ItemDefender extends Item {
         synchronized (VALUE_FORMAT) {
             return VALUE_FORMAT.format(number);
         }
-    }
-
-    private static String level(int zeroBasedAmplifier) {
-        int level = zeroBasedAmplifier + 1;
-        String[] roman = {"I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"};
-        return level <= roman.length ? roman[level - 1] : Integer.toString(level);
     }
 
 }

@@ -54,36 +54,6 @@ public enum DefenderTier {
         return Math.floor(swordDamage * 0.80D * 2.0D) / 2.0D;
     }
 
-    /** Reskillable Attack and Defense level used by equipment of this material. */
-    public int skillRequirement() {
-        switch (this) {
-            case WOOD: return 1;
-            case GOLD: return 2;
-            case STONE: return 0;
-            case SILVER:
-            case BRONZE:
-            case UMBRIUM:
-                return 4;
-            case IRON: return 8;
-            case STEEL:
-            case DESERT_MYRMEX:
-            case JUNGLE_MYRMEX:
-            case DESERT_VENOM:
-            case JUNGLE_VENOM:
-                return 12;
-            case DIAMOND: return 16;
-            case DRAGONBONE:
-            case FLAMED_DRAGONBONE:
-            case ICED_DRAGONBONE:
-            case ELECTRIC_DRAGONBONE:
-                return 24;
-            case LIVING:
-            case SENTIENT:
-                return 0;
-            default: return 1;
-        }
-    }
-
     public double defaultOffhandAttackSpeed() {
         switch (this) {
             case WOOD: return 0.15D;
