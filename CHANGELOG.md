@@ -5,7 +5,7 @@
 - Restored Fortification and its configurable sustained melee guard reduction.
 - Removed mutual exclusions between Defender enchantments so they can all be
   combined on the same Defender.
-- Kept perfect parries active with Deflection and allowed 6th Sense alongside it.
+- Kept parries active with Deflection and allowed 6th Sense alongside it.
 - Added optional Spartan Weaponry handle recipes with vanilla stick fallbacks.
 - Added optional, configurable Reskillable Reimagined requirements. Attack,
   Defense, and Magic can be enabled independently, and every tier's required
@@ -31,7 +31,7 @@
 - Added Wood, Stone, Copper, Gold, Iron, Diamond, and Netherite Defenders.
 - Added conditional Bronze, Steel, Silver, Umbrium, Dragonbone, dragon-blooded,
   Myrmex, Myrmex Stinger, Living, and Sentient variants.
-- Added perfect parries, sustained melee guarding, Vulnerable, durability costs,
+- Added parries, sustained melee guarding, Vulnerable, durability costs,
   configurable movement penalties, and configurable combat values.
 - Added Footwork, Reprisal, Finesse, Reflexes, Deflection, and 6th Sense.
 - Added configurable enchantment switches and an optional compatible-enchantment

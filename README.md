@@ -12,7 +12,7 @@ their source mods are installed.
 
 - Equip a Defender off hand and hold Use to guard.
 - A permitted hit during the first 20 ticks is perfectly parried for zero damage.
-- Perfect parries apply Slowness III and Vulnerable for 40 ticks, knock back the
+- Parries apply Slowness III and Vulnerable for 40 ticks, knock back the
   attacker, play a sound/particle cue, and cost durability.
 - Later permitted hits are reduced by 30% and cost durability.
 - Only direct melee damage is guarded by default. Projectiles cannot be parried
@@ -50,29 +50,29 @@ configurable.
 ## Material identities
 
 - Wood has a smaller movement penalty while guarding.
-- Stone perfect parries have stronger knockback.
+- Stone parries have stronger knockback.
 - Gold retains high enchantability and attacks faster.
-- Diamond perfect-parry debuffs last one additional second.
+- Diamond parry debuffs last one additional second.
 - Steel guards 5 percentage points more sustained damage.
 - Umbrium has high enchantability with Iron-equivalent combat stats.
-- Silver adds 2 main-hand damage against undead; perfect parries deal 1 damage
+- Silver adds 2 main-hand damage against undead; parries deal 1 damage
   to undead attackers.
 - Myrmex variants add 4 main-hand damage against non-anthropods and Death Worms.
 - Myrmex Stinger variants also apply Poison III for 10 seconds on main-hand hits
-  and perfect parries.
+  and parries.
 - Flamed, Iced, and Electric Dragonbone variants apply elemental effects on
-  main-hand hits and perfect parries.
-- Living perfect parries apply Immalleable I for 5 seconds when available.
+  main-hand hits and parries.
+- Living parries apply Immalleable I for 5 seconds when available.
   Sentient parries additionally apply Viral I for 5 seconds.
 
 ## Enchantments
 
 - Footwork I-III: reduces the movement penalty while guarding.
-- Reprisal I-III: adds damage to the next melee hit after a perfect parry.
+- Reprisal I-III: adds damage to the next melee hit after a parry.
 - Finesse I-III: adds 0.5 off-hand melee damage per level.
-- Reflexes I-III: extends the perfect-parry window by 2 ticks per level.
+- Reflexes I-III: extends the parry window by 2 ticks per level.
 - Deflection I-III: adds 5% melee guard reduction per level or reduces other
-  damage by 10% per level while blocking. Perfect parries remain available.
+  damage by 10% per level while blocking. Parries remain available.
 - 6th Sense I: 10% chance to auto-parry direct melee attacks; successful parries
   make the attacker glow for 5 seconds.
 - Fortification I-III: adds 5 percentage points of sustained melee guard

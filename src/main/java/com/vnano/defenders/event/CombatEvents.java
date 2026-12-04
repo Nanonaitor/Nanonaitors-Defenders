@@ -85,16 +85,17 @@ public final class CombatEvents {
 
         long elapsed = now - data.getLong(START);
         int parryWindow = DefenderConfig.PARRY_TICKS.get() + reflexes * DefenderConfig.REFLEXES_TICKS_PER_LEVEL.get();
-        if (blocking && allowedDamage(event.getSource()) && elapsed >= 0 && elapsed <= parryWindow
+        if (blocking && allowedDamage(event.getSource()) && elapsed >= DefenderConfig.PARRY_ACTIVATION_TICKS.get()
+            && elapsed <= DefenderConfig.PARRY_ACTIVATION_TICKS.get() + parryWindow
             && now >= data.getLong(PARRY_READY)) {
             LivingEntity attacker = event.getSource().getEntity() instanceof LivingEntity living && melee ? living : null;
-            perfectParry(event, player, defender, item.tier(), attacker, sixthSense > 0, now);
+            parry(event, player, defender, item.tier(), attacker, sixthSense > 0, now);
             return;
         }
 
         if (sixthSense > 0 && melee && event.getAmount() > 0
             && now >= data.getLong(PARRY_READY) && player.getRandom().nextDouble() < DefenderConfig.SIXTH_SENSE_CHANCE.get()) {
-            perfectParry(event, player, defender, item.tier(),
+            parry(event, player, defender, item.tier(),
                 (LivingEntity) event.getSource().getEntity(), true, now);
             return;
         }
@@ -107,19 +108,20 @@ public final class CombatEvents {
         data.putLong(START, blockStart);
     }
 
-    private static void perfectParry(LivingAttackEvent event, Player player, ItemStack defender,
+    private static void parry(LivingAttackEvent event, Player player, ItemStack defender,
                                      DefenderTier tier, LivingEntity attacker, boolean glow, long now) {
         event.setCanceled(true);
         player.getPersistentData().putLong(PARRY_READY, now + DefenderConfig.PARRY_RECOVERY_TICKS.get());
         damageDefender(defender, player, DefenderConfig.PARRY_DURABILITY_COST.get());
         if (attacker != null) {
             int duration = DefenderConfig.debuffTicks(tier);
-            attacker.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, duration, 2));
-            attacker.addEffect(new MobEffectInstance(ModEffects.VULNERABLE.get(), duration, 0));
+            int vulnerableDuration = applyConfiguredParryEffects(attacker, tier);
             if (glow) attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, DefenderConfig.SIXTH_SENSE_GLOW_TICKS.get(), 0));
-            CompoundTag targetData = attacker.getPersistentData();
-            targetData.putUUID(VULN_BY, player.getUUID());
-            targetData.putLong(VULN_UNTIL, now + duration);
+            if (vulnerableDuration > 0) {
+                CompoundTag targetData = attacker.getPersistentData();
+                targetData.putUUID(VULN_BY, player.getUUID());
+                targetData.putLong(VULN_UNTIL, now + vulnerableDuration);
+            }
             attacker.knockback(DefenderConfig.knockback(tier), player.getX() - attacker.getX(), player.getZ() - attacker.getZ());
             applyMaterialParry(tier, attacker, player);
         }
@@ -138,6 +140,30 @@ public final class CombatEvents {
             double z = attacker == null ? player.getZ() : attacker.getZ();
             server.sendParticles(ParticleTypes.CRIT, x, y, z, 14, .25, .35, .25, .08);
         }
+    }
+
+    private static int applyConfiguredParryEffects(LivingEntity attacker, DefenderTier tier) {
+        if (!DefenderConfig.ENABLE_PARRY_POTION_EFFECTS.get()) return 0;
+        int vulnerableDuration = 0;
+        for (String entry : DefenderConfig.PARRY_POTION_EFFECTS.get()) {
+            try {
+                String[] values = entry.split(",");
+                if (values.length != 3) continue;
+                ResourceLocation id = ResourceLocation.tryParse(values[0].trim());
+                if (id == null) continue;
+                MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(id);
+                if (effect == null) continue;
+                int level = Math.max(1, Integer.parseInt(values[1].trim()));
+                int configuredDuration = Math.max(1, Integer.parseInt(values[2].trim()));
+                int duration = configuredDuration + (tier == DefenderTier.DIAMOND
+                    ? DefenderConfig.DIAMOND_DEBUFF_BONUS_TICKS.get() : 0);
+                attacker.addEffect(new MobEffectInstance(effect, duration, level - 1));
+                if (effect == ModEffects.VULNERABLE.get()) vulnerableDuration = duration;
+            } catch (RuntimeException ignored) {
+                // Invalid user entries are ignored so a typo cannot prevent the game from loading.
+            }
+        }
+        return vulnerableDuration;
     }
 
     @SubscribeEvent(priority = EventPriority.LOW)

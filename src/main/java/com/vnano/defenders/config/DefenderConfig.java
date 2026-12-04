@@ -11,9 +11,6 @@ import net.minecraftforge.registries.ForgeRegistries;
 
 public final class DefenderConfig {
     private static final ForgeConfigSpec.Builder B = new ForgeConfigSpec.Builder();
-    private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> MAIN_DAMAGE = new EnumMap<>(DefenderTier.class);
-    private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> OFFHAND_DAMAGE = new EnumMap<>(DefenderTier.class);
-    private static final Map<DefenderTier, ForgeConfigSpec.DoubleValue> OFFHAND_SPEED = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, ForgeConfigSpec.IntValue> ATTACK_LEVEL = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, ForgeConfigSpec.IntValue> DEFENSE_LEVEL = new EnumMap<>(DefenderTier.class);
     private static final Map<DefenderTier, ForgeConfigSpec.IntValue> MAGIC_LEVEL = new EnumMap<>(DefenderTier.class);
@@ -22,6 +19,7 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> ENABLED_REQUIREMENT_SKILLS;
 
     public static final ForgeConfigSpec.IntValue PARRY_TICKS;
+    public static final ForgeConfigSpec.IntValue PARRY_ACTIVATION_TICKS;
     public static final ForgeConfigSpec.IntValue PARRY_RECOVERY_TICKS;
     public static final ForgeConfigSpec.IntValue DEBUFF_TICKS;
     public static final ForgeConfigSpec.DoubleValue GUARDED_REDUCTION;
@@ -31,6 +29,8 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.DoubleValue BLOCK_MOVE_PENALTY;
     public static final ForgeConfigSpec.DoubleValue PARRY_SOUND_VOLUME;
     public static final ForgeConfigSpec.BooleanValue ALLOW_ATTACKING_WHILE_BLOCKING;
+    public static final ForgeConfigSpec.BooleanValue ENABLE_PARRY_POTION_EFFECTS;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARRY_POTION_EFFECTS;
     public static final ForgeConfigSpec.IntValue PARRY_DURABILITY_COST;
     public static final ForgeConfigSpec.IntValue GUARDED_DURABILITY_COST;
     public static final ForgeConfigSpec.IntValue MAINHAND_DURABILITY_COST;
@@ -68,6 +68,7 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.IntValue DIAMOND_DEBUFF_BONUS_TICKS;
     public static final ForgeConfigSpec.DoubleValue STEEL_GUARD_BONUS;
     public static final ForgeConfigSpec.DoubleValue MAINHAND_ATTACK_SPEED;
+    public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MATERIAL_STATS;
 
     public static final ForgeConfigSpec.IntValue LIVING_EVOLUTION;
     public static final ForgeConfigSpec.BooleanValue REQUIRE_PARASITE_KILLS;
@@ -91,21 +92,25 @@ public final class DefenderConfig {
         }
         B.pop();
 
-        B.push("combat");
-        PARRY_TICKS = B.defineInRange("parryWindowTicks", 20, 1, 200);
-        PARRY_RECOVERY_TICKS = B.defineInRange("parryRecoveryTicks", 10, 0, 200);
+        B.comment("Core Defender timing and guarding settings. Twenty ticks equal one second.").push("combat");
+        PARRY_ACTIVATION_TICKS = B.comment("Delay after raising a Defender before a manual parry can activate. 0 is instant.")
+            .defineInRange("parryActivationTicks", 0, 0, 200);
+        PARRY_TICKS = B.comment("How long a manual parry remains available after the activation delay, in ticks.")
+            .defineInRange("parryWindowTicks", 20, 1, 200);
+        PARRY_RECOVERY_TICKS = B.comment("Cooldown before another parry.")
+            .defineInRange("parryRecoveryTicks", 10, 0, 200);
         DEBUFF_TICKS = B.defineInRange("debuffTicks", 40, 1, 72000);
         GUARDED_REDUCTION = B.defineInRange("guardedReduction", .30, 0, .95);
         MAX_REDUCTION = B.defineInRange("maximumReduction", .95, 0, .99);
         VULNERABILITY = B.defineInRange("vulnerabilityMultiplier", 2.0, 1, 20);
         PARRY_KNOCKBACK = B.defineInRange("parryKnockbackStrength", .8, 0, 5);
         BLOCK_MOVE_PENALTY = B.defineInRange("blockingMovementPenalty", .50, 0, .95);
-        PARRY_SOUND_VOLUME = B.defineInRange("perfectParrySoundVolume", .8, 0, 4);
+        PARRY_SOUND_VOLUME = B.defineInRange("parrySoundVolume", .8, 0, 4);
         ALLOW_ATTACKING_WHILE_BLOCKING = B.define("allowAttackingWhileBlocking", true);
         B.pop();
 
         B.push("durability");
-        PARRY_DURABILITY_COST = B.defineInRange("perfectParryCost", 2, 0, 100);
+        PARRY_DURABILITY_COST = B.defineInRange("parryCost", 2, 0, 100);
         GUARDED_DURABILITY_COST = B.defineInRange("guardedHitCost", 1, 0, 100);
         MAINHAND_DURABILITY_COST = B.defineInRange("mainHandHitCost", 1, 0, 100);
         B.pop();
@@ -150,13 +155,20 @@ public final class DefenderConfig {
         STEEL_GUARD_BONUS = B.defineInRange("steelGuardedReductionBonus", .05, 0, 1);
         B.pop();
 
-        B.push("weapon_stats");
+        B.comment("Parry potion effects. Each entry uses registry_id,level,durationTicks. "
+            + "Levels are human-readable; 1 means amplifier 0. Invalid or missing effects are ignored.")
+            .push("parry_effects");
+        ENABLE_PARRY_POTION_EFFECTS = B.comment("Master switch for the configurable parry potion-effect list.")
+            .define("enableParryPotionEffects", true);
+        PARRY_POTION_EFFECTS = B.comment("Examples: minecraft:slowness,3,40 and defenders:vulnerable,1,40.")
+            .defineListAllowEmpty(List.of("parryPotionEffects"),
+                List.of("minecraft:slowness,3,40", "defenders:vulnerable,1,40"), value -> value instanceof String);
+        B.pop();
+
+        B.comment("Weapon values in one readable line per material.").push("weapon_stats");
         MAINHAND_ATTACK_SPEED = B.defineInRange("mainHandAttackSpeed", 1.8, .1, 20);
-        for (DefenderTier tier : DefenderTier.values()) {
-            MAIN_DAMAGE.put(tier, B.defineInRange(tier.id + "MainHandDamage", tier.mainHandDamage, 0, 1024));
-            OFFHAND_DAMAGE.put(tier, B.defineInRange(tier.id + "OffhandBonus", tier.offhandBonus, 0, 1024));
-            OFFHAND_SPEED.put(tier, B.defineInRange(tier.id + "OffhandAttackSpeed", tier.defaultOffhandAttackSpeed(), 0, 20));
-        }
+        MATERIAL_STATS = B.comment("Format: material=mainHandDamage,offhandDamage,offhandAttackSpeed. Example: iron=4.5,2.0,0.1.")
+            .defineListAllowEmpty(List.of("materialStats"), defaultMaterialStats(), value -> value instanceof String);
         B.pop();
 
         B.push("evolution");
@@ -168,9 +180,9 @@ public final class DefenderConfig {
         SPEC = B.build();
     }
 
-    public static double mainHandDamage(DefenderTier tier) { return MAIN_DAMAGE.get(tier).get(); }
-    public static double offhandDamage(DefenderTier tier) { return OFFHAND_DAMAGE.get(tier).get(); }
-    public static double offhandSpeed(DefenderTier tier) { return OFFHAND_SPEED.get(tier).get(); }
+    public static double mainHandDamage(DefenderTier tier) { return materialStat(tier, 0); }
+    public static double offhandDamage(DefenderTier tier) { return materialStat(tier, 1); }
+    public static double offhandSpeed(DefenderTier tier) { return materialStat(tier, 2); }
     public static double mainHandSpeed(DefenderTier tier) {
         return MAINHAND_ATTACK_SPEED.get() + (tier == DefenderTier.GOLD ? GOLD_MAINHAND_SPEED_BONUS.get() : 0);
     }
@@ -212,6 +224,27 @@ public final class DefenderConfig {
     public static boolean additionalEnchantmentAllowed(Enchantment enchantment) {
         ResourceLocation id = ForgeRegistries.ENCHANTMENTS.getKey(enchantment);
         return id != null && ADDITIONAL_ENCHANTMENTS.get().stream().anyMatch(id.toString()::equalsIgnoreCase);
+    }
+
+    private static List<String> defaultMaterialStats() {
+        return java.util.Arrays.stream(DefenderTier.values()).map(tier -> tier.id + "="
+            + tier.mainHandDamage + "," + tier.offhandBonus + "," + tier.defaultOffhandAttackSpeed()).toList();
+    }
+
+    private static double materialStat(DefenderTier tier, int column) {
+        double fallback = column == 0 ? tier.mainHandDamage
+            : column == 1 ? tier.offhandBonus : tier.defaultOffhandAttackSpeed();
+        for (String entry : MATERIAL_STATS.get()) {
+            try {
+                String[] sides = entry.split("=", 2);
+                if (sides.length != 2 || !sides[0].trim().equalsIgnoreCase(tier.id)) continue;
+                String[] values = sides[1].split(",");
+                if (values.length != 3) return fallback;
+                double value = Double.parseDouble(values[column].trim());
+                return Math.max(0, Math.min(column == 2 ? 20 : 1024, value));
+            } catch (RuntimeException ignored) { return fallback; }
+        }
+        return fallback;
     }
 
     private DefenderConfig() {}
