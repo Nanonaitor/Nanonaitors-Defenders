@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.1.4 - Parry settings, new parry sound and Spanish
+
+- Added a parry delay setting and a configurable list of parry potion effects.
+- Weapon stats are now one config line per material, under `materialStats`.
+  Changed weapon stats must be set again.
+- Renamed the `perfectParrySoundVolume` and `perfectParryCost` settings to
+  `parrySoundVolume` and `parryCost`. Set changed values again too.
+- Added Defenders' own parry sound.
+- Added a setting to keep Defender enchantments out of librarian trades.
+- Deflection no longer reduces hunger damage.
+- Added Spanish.
+
 ## 1.1.3 - Enchantments and recipe compatibility
 
 - Restored Fortification and its configurable sustained melee guard reduction.

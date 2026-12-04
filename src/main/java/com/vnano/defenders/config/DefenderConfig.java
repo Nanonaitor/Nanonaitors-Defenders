@@ -46,6 +46,7 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.BooleanValue BLOCK_ARMOR_BYPASSING;
 
     public static final ForgeConfigSpec.BooleanValue ENABLE_ALL_ENCHANTMENTS;
+    public static final ForgeConfigSpec.BooleanValue LIBRARIAN_TRADES;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FOOTWORK;
     public static final ForgeConfigSpec.BooleanValue ENABLE_FORTIFICATION;
     public static final ForgeConfigSpec.BooleanValue ENABLE_REPRISAL;
@@ -129,6 +130,8 @@ public final class DefenderConfig {
 
         B.push("enchantments");
         ENABLE_ALL_ENCHANTMENTS = B.define("enableAllDefenderEnchantments", true);
+        LIBRARIAN_TRADES = B.comment("Librarian villagers can sell books with Defender enchantments. Villagers keep the trades they already have.")
+            .define("librarianTrades", true);
         ENABLE_FOOTWORK = B.define("enableFootwork", true);
         ENABLE_FORTIFICATION = B.define("enableFortification", true);
         ENABLE_REPRISAL = B.define("enableReprisal", true);

@@ -34,10 +34,11 @@
   "enchantment.defenders.reprisal.desc": "After a parry, your next melee attack within 2 secs deals +1 damage per level.",
   "enchantment.defenders.finesse.desc": "Adds +0.5 melee damage per level while this Defender is equipped off hand.",
   "enchantment.defenders.reflexes.desc": "Extends the parry window by 0.1 secs per level.",
-  "enchantment.defenders.deflection.desc": "Reduce all damage 10% per level (+5% for melee).",
+  "enchantment.defenders.deflection.desc": "Reduce all damage 10% per level (+5% for melee). Not hunger or the void.",
   "enchantment.defenders.sixth_sense.desc": "Has a 10% chance to auto-parry melee attacks and makes attackers glow for 5 secs on any parry.",
 
   "effect.defenders.vulnerable": "Vulnerable",
+  "subtitles.defenders.parry": "Defender parries",
   "tooltip.defenders.parry": "Parry within 1 second of blocking.",
   "tooltip.defenders.guard": "Reduce Melee Damage When Blocking",
   "tooltip.defenders.ranged_parry": "Cannot parry ranged damage",

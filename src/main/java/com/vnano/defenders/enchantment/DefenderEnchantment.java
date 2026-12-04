@@ -23,7 +23,7 @@ public final class DefenderEnchantment extends Enchantment {
     @Override public int getMinCost(int level) { return 8 + (level - 1) * 10; }
     @Override public int getMaxCost(int level) { return getMinCost(level) + 20; }
     @Override public boolean isDiscoverable() { return enabled(); }
-    @Override public boolean isTradeable() { return enabled(); }
+    @Override public boolean isTradeable() { return enabled() && DefenderConfig.LIBRARIAN_TRADES.get(); }
     @Override public boolean isAllowedOnBooks() { return enabled(); }
 
 }

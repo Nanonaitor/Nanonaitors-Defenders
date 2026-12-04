@@ -5,6 +5,7 @@ import com.vnano.defenders.compat.ReskillableCompat;
 import com.vnano.defenders.registry.ModEnchantments;
 import com.vnano.defenders.registry.ModItems;
 import com.vnano.defenders.registry.ModEffects;
+import com.vnano.defenders.registry.ModSounds;
 import com.vnano.defenders.registry.ModTabs;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -23,6 +24,7 @@ public final class DefendersMod {
         ModEnchantments.ENCHANTMENTS.register(modBus);
         ModEffects.EFFECTS.register(modBus);
         ModTabs.TABS.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         modBus.addListener(this::commonSetup);
         context.registerConfig(ModConfig.Type.COMMON, DefenderConfig.SPEC);
         MinecraftForge.EVENT_BUS.register(this);

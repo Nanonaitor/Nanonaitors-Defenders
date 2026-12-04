@@ -4,14 +4,14 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.3 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
+Version 1.1.4 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
 1.20.1 and Forge 47.4.18. Optional materials and effects activate only when
 their source mods are installed.
 
 ## Combat
 
 - Equip a Defender off hand and hold Use to guard.
-- A permitted hit during the first 20 ticks is perfectly parried for zero damage.
+- A permitted hit during the first 20 ticks is parried for zero damage.
 - Parries apply Slowness III and Vulnerable for 40 ticks, knock back the
   attacker, play a sound/particle cue, and cost durability.
 - Later permitted hits are reduced by 30% and cost durability.
@@ -72,11 +72,15 @@ configurable.
 - Finesse I-III: adds 0.5 off-hand melee damage per level.
 - Reflexes I-III: extends the parry window by 2 ticks per level.
 - Deflection I-III: adds 5% melee guard reduction per level or reduces other
-  damage by 10% per level while blocking. Parries remain available.
+  damage by 10% per level while blocking. It does not work on hunger or void
+  damage. Parries remain available.
 - 6th Sense I: 10% chance to auto-parry direct melee attacks; successful parries
   make the attacker glow for 5 seconds.
 - Fortification I-III: adds 5 percentage points of sustained melee guard
   reduction per level.
+
+`librarianTrades` in the config decides whether librarians can sell books with
+Defender enchantments.
 
 All Defender enchantments can be combined. Unbreaking, Mending, standard sword
 enchantments, compatible Advanced Mending enchantments, and configured optional
@@ -118,7 +122,7 @@ Use Java 17 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.20.1-1.1.3.jar`.
+`build/libs/defenders-1.20.1-1.1.4.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

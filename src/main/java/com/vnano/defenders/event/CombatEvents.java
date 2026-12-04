@@ -6,6 +6,7 @@ import com.vnano.defenders.item.DefenderTier;
 import com.vnano.defenders.item.ItemDefender;
 import com.vnano.defenders.registry.ModEffects;
 import com.vnano.defenders.registry.ModEnchantments;
+import com.vnano.defenders.registry.ModSounds;
 import com.vnano.defenders.registry.ModItems;
 import java.util.UUID;
 import net.minecraft.advancements.Advancement;
@@ -132,8 +133,8 @@ public final class CombatEvents {
             data.putLong(REPRISAL_UNTIL, now + DefenderConfig.DEBUFF_TICKS.get());
         }
         float volume = DefenderConfig.PARRY_SOUND_VOLUME.get().floatValue();
-        if (volume > 0) player.level().playSound(null, player.blockPosition(), SoundEvents.NOTE_BLOCK_CHIME.value(),
-            SoundSource.PLAYERS, volume, 1.7f);
+        if (volume > 0) player.level().playSound(null, player.blockPosition(), ModSounds.PARRY.get(),
+            SoundSource.PLAYERS, volume, 1f);
         if (player.level() instanceof ServerLevel server) {
             double x = attacker == null ? player.getX() : attacker.getX();
             double y = attacker == null ? player.getY() + 1 : attacker.getY() + attacker.getBbHeight() * .65;
@@ -176,7 +177,8 @@ public final class CombatEvents {
         ItemStack defender = player.getOffhandItem();
         if (!(defender.getItem() instanceof ItemDefender item)) return;
         boolean baseAllowed = allowedDamage(source);
-        int deflection = ModEnchantments.level(ModEnchantments.DEFLECTION, defender);
+        int deflection = "starve".equals(source.getMsgId()) ? 0
+            : ModEnchantments.level(ModEnchantments.DEFLECTION, defender);
         int fortification = ModEnchantments.level(ModEnchantments.FORTIFICATION, defender);
         if (!baseAllowed && deflection <= 0) return;
         double reduction = deflection * (directMelee(source)
