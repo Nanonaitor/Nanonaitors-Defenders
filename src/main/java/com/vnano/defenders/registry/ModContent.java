@@ -24,11 +24,14 @@ import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
 import net.minecraftforge.oredict.OreDictionary;
 import net.minecraft.util.ResourceLocation;
+import net.minecraft.util.SoundEvent;
 
 @Mod.EventBusSubscriber(modid = DefendersMod.MOD_ID)
 public final class ModContent {
     public static final Map<DefenderTier, ItemDefender> DEFENDERS = new EnumMap<>(DefenderTier.class);
     public static PotionVulnerable VULNERABLE;
+    public static final SoundEvent PARRY_SOUND = new SoundEvent(new ResourceLocation(DefendersMod.MOD_ID, "parry"))
+        .setRegistryName(DefendersMod.MOD_ID, "parry");
 
     private ModContent() {}
 
@@ -69,6 +72,11 @@ public final class ModContent {
             ModEnchantments.DEFLECTION,
             ModEnchantments.SIXTH_SENSE
         );
+    }
+
+    @SubscribeEvent
+    public static void registerSounds(RegistryEvent.Register<SoundEvent> event) {
+        event.getRegistry().register(PARRY_SOUND);
     }
 
     @SubscribeEvent

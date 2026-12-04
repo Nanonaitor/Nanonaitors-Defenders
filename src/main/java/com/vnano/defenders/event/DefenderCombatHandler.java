@@ -201,7 +201,7 @@ public final class DefenderCombatHandler {
         if (!(stack.getItem() instanceof ItemDefender)) return;
         boolean baseAllowed = isAllowedDamage(source);
         int fortification = ModEnchantments.getLevel(ModEnchantments.FORTIFICATION, stack);
-        int deflection = ModEnchantments.getLevel(ModEnchantments.DEFLECTION, stack);
+        int deflection = isHungerOrVoid(source) ? 0 : ModEnchantments.getLevel(ModEnchantments.DEFLECTION, stack);
         if (!baseAllowed && deflection <= 0) return;
         float reduction = deflection * (isDirectMelee(source)
             ? DefenderConfig.deflectionMeleeReductionPerLevel
@@ -273,7 +273,7 @@ public final class DefenderCombatHandler {
             attacker.knockBack(defender, DefenderConfig.parryKnockbackStrength, dx, dz);
         }
         defender.world.playSound(null, defender.posX, defender.posY, defender.posZ,
-            SoundEvents.BLOCK_NOTE_CHIME, SoundCategory.PLAYERS, 0.8F, 1.7F);
+            ModContent.PARRY_SOUND, SoundCategory.PLAYERS, DefenderConfig.parrySoundVolume, 1.0F);
 
         if (defender.world instanceof WorldServer) {
             ((WorldServer) defender.world).spawnParticle(EnumParticleTypes.CRIT,
@@ -364,6 +364,11 @@ public final class DefenderCombatHandler {
         if ("fall".equals(source.getDamageType())) return DefenderConfig.blockFall;
         if ("drown".equals(source.getDamageType())) return DefenderConfig.blockDrowning;
         return DefenderConfig.blockEnvironmental;
+    }
+
+    private static boolean isHungerOrVoid(DamageSource source) {
+        return source == DamageSource.STARVE || source == DamageSource.OUT_OF_WORLD
+            || "starve".equals(source.getDamageType()) || "outOfWorld".equals(source.getDamageType());
     }
 
     private static boolean isDirectMelee(DamageSource source) {

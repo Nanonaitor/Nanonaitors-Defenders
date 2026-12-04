@@ -1,0 +1,7 @@
+{
+  "parry": {
+    "category": "player",
+    "subtitle": "subtitles.defenders.parry",
+    "sounds": ["defenders:parry"]
+  }
+}

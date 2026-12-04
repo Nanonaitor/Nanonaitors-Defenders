@@ -4,7 +4,7 @@
   <img src="media/defenders-logo.png" alt="Defenders logo" width="256">
 </p>
 
-Version 1.1.4 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
+Version 1.1.6 of Nanonaitor's off-hand melee Defenders. The same JAR runs with
 vanilla Forge or enables its optional RLCraft/Dregora materials when their mods
 and ingredients are present.
 
@@ -21,8 +21,10 @@ and ingredients are present.
 - Blocking moves at 50% normal walking speed and still permits main-hand attacks.
 - Better Survival Nunchaku and Everything Nunchaku held attacks continue while
   entering, holding, or leaving Defender guard.
-- Shield-disabling weapons can disable an active Defender without allowing it to
-  block ranged attacks.
+- Axes and other shield-disabling weapons do not disable Defenders.
+- Attacking while guarding works with whatever key or mouse button attack is
+  bound to.
+- The parry sound's volume is `parrySoundVolume` in the config.
 - Defenders can be used as fast, short main-hand weapons, but cannot guard from
   the main hand. A second Defender in the off hand contributes its normal bonus.
 
@@ -49,10 +51,11 @@ nearest 0.5. Every value and attack speed can be changed in the config.
 
 ## Optional compatibility
 
-- When Reskillable is present, Defenders receive configurable Attack, Defense,
-  and Magic requirements. The defaults match comparable equipment tiers; each
-  skill can be disabled globally or assigned a different level per Defender tier
-  under `skill_requirements` in `config/defenders.cfg`.
+- When Reskillable is present, Defenders get level requirements matching
+  comparable equipment. They are text lines under `reskillable` in
+  `config/defenders.cfg`, such as
+  `defenders:defender_iron:*=reskillable:attack|8,reskillable:defense|8`, and
+  can be edited or turned off. A pack's own Reskillable lock always wins.
 - Silver adds 2 main-hand damage against undead and parries deal 1
   damage to undead attackers.
 - All Myrmex variants add 4 main-hand damage against non-arthropods and retain
@@ -80,11 +83,15 @@ nearest 0.5. Every value and attack speed can be changed in the config.
 - Finesse I-III adds 0.5 melee damage per level while its Defender is equipped
   in the off hand. Finesse has Rare enchantment weight.
 - Reflexes I-III adds 4 ticks (0.2 seconds) to the parry window per level.
-- Deflection I-III reduces guarded damage further while retaining parries.
+- Deflection I-III reduces guarded damage further while retaining parries. It
+  does not work on hunger or void damage.
 - 6th Sense I has a chance to auto-parry direct melee attacks and makes an
   attacker glow after any successful parry.
 - Defender enchantments can be combined without mutual exclusions.
-- Unbreaking, Mending, and standard sword enchantments are supported.
+- Unbreaking, Mending, and standard sword enchantments are supported. Packs can
+  allow more with `extraEnchantments` in the config.
+- `librarianTrades` in the config decides whether librarians can sell books with
+  Defender enchantments.
 - Descriptions appear on enchanted Defenders and enchanted books.
 - Defender-only enchantments declare both Forge anvil and enchanting-table
   applicability. EnchantmentControl packs must also map their custom item type;
@@ -112,7 +119,7 @@ Use Java 8 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.12.2-1.1.4.jar`.
+`build/libs/defenders-1.12.2-1.1.6.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

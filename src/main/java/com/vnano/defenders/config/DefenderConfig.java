@@ -3,8 +3,12 @@ package com.vnano.defenders.config;
 import com.vnano.defenders.item.DefenderTier;
 import java.io.File;
 import java.util.EnumMap;
+import java.util.HashSet;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import net.minecraft.enchantment.Enchantment;
+import net.minecraft.util.ResourceLocation;
 import net.minecraftforge.common.config.Configuration;
 import net.minecraftforge.common.config.Property;
 
@@ -55,7 +59,37 @@ public final class DefenderConfig {
     public static float elementalMainHandKnockback = 1F;
     public static int livingEffectDurationTicks = 100, immalleableAmplifier = 0, viralAmplifier = 0;
 
+    public static float parrySoundVolume = .8F;
+    public static boolean librarianTrades = true;
+    public static boolean enableReskillableLevels = true;
+    public static String[] reskillableLevels = {};
+    private static final Set<String> EXTRA_ENCHANTMENTS = new HashSet<>();
+    private static final String[] DEFAULT_RESKILLABLE_LEVELS = {
+        "defenders:defender_gold:*=reskillable:attack|2,reskillable:defense|2,reskillable:magic|4",
+        "defenders:defender_bronze:*=reskillable:attack|4,reskillable:defense|4",
+        "defenders:defender_umbrium:*=reskillable:attack|4,reskillable:defense|4",
+        "defenders:defender_silver:*=reskillable:attack|4,reskillable:defense|4,reskillable:magic|2",
+        "defenders:defender_iron:*=reskillable:attack|8,reskillable:defense|8",
+        "defenders:defender_steel:*=reskillable:attack|12,reskillable:defense|12",
+        "defenders:defender_desert_myrmex:*=reskillable:attack|12,reskillable:defense|12",
+        "defenders:defender_jungle_myrmex:*=reskillable:attack|12,reskillable:defense|12",
+        "defenders:defender_desert_venom:*=reskillable:attack|12,reskillable:defense|12",
+        "defenders:defender_jungle_venom:*=reskillable:attack|12,reskillable:defense|12",
+        "defenders:defender_diamond:*=reskillable:attack|16,reskillable:defense|16",
+        "defenders:defender_dragonbone:*=reskillable:attack|24,reskillable:defense|24",
+        "defenders:defender_flamed_dragonbone:*=reskillable:attack|24,reskillable:defense|24",
+        "defenders:defender_iced_dragonbone:*=reskillable:attack|24,reskillable:defense|24",
+        "defenders:defender_electric_dragonbone:*=reskillable:attack|24,reskillable:defense|24"
+    };
+
     private DefenderConfig() {}
+
+    /** True for enchantments the pack allows on Defenders, listed by id or as modid:*. */
+    public static boolean isExtraEnchantment(Enchantment enchantment) {
+        ResourceLocation id = enchantment.getRegistryName();
+        return id != null && (EXTRA_ENCHANTMENTS.contains(id.toString())
+            || EXTRA_ENCHANTMENTS.contains(id.getResourceDomain() + ":*"));
+    }
 
     public static double getMainHandDamage(DefenderTier tier) {
         return MAIN_DAMAGE.containsKey(tier) ? MAIN_DAMAGE.get(tier) : tier.defaultMainHandDamage();
@@ -108,6 +142,24 @@ public final class DefenderConfig {
             "Glowing duration applied on a 6th Sense parry.");
         mainHandAttackSpeed = Math.round(c.get("weapon_stats", "mainHandAttackSpeed", 1.8D,
             "Main-hand Defender attack speed.", .1D, 20D).getDouble() * 100D) / 100D;
+
+        librarianTrades = c.getBoolean("librarianTrades", "enchantments", true,
+            "Librarian villagers can sell books with Defender enchantments. Villagers keep the trades they already have.");
+        EXTRA_ENCHANTMENTS.clear();
+        for (String id : c.getStringList("extraEnchantments", "enchantments", new String[0],
+            "Other enchantments Defenders can get from the enchanting table and anvil, one per line. "
+                + "Use modid:enchantment, or modid:* for every enchantment of a mod. Example: minecraft:thorns")) {
+            EXTRA_ENCHANTMENTS.add(id.trim().toLowerCase(Locale.ROOT));
+        }
+        parrySoundVolume = c.getFloat("parrySoundVolume", "combat", .8F, 0F, 4F, "Volume of the parry sound. 0 turns it off.");
+
+        c.setCategoryComment("reskillable", "Level requirements for Defenders. Only used with Reskillable installed. "
+            + "A pack's own reskillable.cfg lock for the same item always wins.");
+        enableReskillableLevels = restartBoolean(c, "enabled", "reskillable", true, "Add the level requirements below.");
+        Property levels = c.get("reskillable", "requirements", DEFAULT_RESKILLABLE_LEVELS,
+            "One per line: modid:item:*=skill|level,skill|level. Example: defenders:defender_iron:*=reskillable:attack|8,reskillable:defense|8");
+        levels.setRequiresMcRestart(true);
+        reskillableLevels = levels.getStringList();
 
         parryDurabilityCost = c.getInt("parryCost", "durability", 2, 0, 100, "Parry durability cost.");
         guardedHitDurabilityCost = c.getInt("guardedHitCost", "durability", 1, 0, 100, "Guarded-hit durability cost.");

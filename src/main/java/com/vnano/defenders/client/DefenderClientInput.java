@@ -16,10 +16,12 @@ import net.minecraftforge.client.event.MouseEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.common.eventhandler.SubscribeEvent;
 import net.minecraftforge.fml.common.eventhandler.EventPriority;
+import net.minecraftforge.fml.common.gameevent.InputEvent;
 import net.minecraftforge.fml.common.gameevent.TickEvent;
 import net.minecraftforge.fml.relauncher.ReflectionHelper;
 import net.minecraftforge.fml.relauncher.Side;
 import net.minecraftforge.fml.relauncher.SideOnly;
+import org.lwjgl.input.Keyboard;
 
 @SideOnly(Side.CLIENT)
 @Mod.EventBusSubscriber(modid = DefendersMod.MOD_ID, value = Side.CLIENT)
@@ -42,14 +44,27 @@ public final class DefenderClientInput {
 
     @SubscribeEvent
     public static void onMouse(MouseEvent event) {
-        if (!DefenderConfig.allowAttackingWhileBlocking || !event.isButtonstate()) return;
+        // Minecraft stores mouse buttons in key bindings as button - 100.
+        if (event.getButton() >= 0 && event.isButtonstate()) onPressed(event.getButton() - 100);
+    }
+
+    @SubscribeEvent
+    public static void onKey(InputEvent.KeyInputEvent event) {
+        if (!Keyboard.getEventKeyState() || Keyboard.isRepeatEvent()) return;
+        int key = Keyboard.getEventKey();
+        onPressed(key == 0 ? Keyboard.getEventCharacter() + 256 : key);
+    }
+
+    /** Attack and Use work while guarding whatever mouse button or key they are bound to. */
+    private static void onPressed(int keyCode) {
         Minecraft minecraft = Minecraft.getMinecraft();
+        if (!DefenderConfig.allowAttackingWhileBlocking || minecraft.currentScreen != null) return;
         EntityPlayer player = minecraft.player;
-        if (event.getButton() == 1) {
+        if (minecraft.gameSettings.keyBindUseItem.isActiveAndMatches(keyCode)) {
             preserveMiningState(minecraft);
             return;
         }
-        if (event.getButton() != 0) return;
+        if (!minecraft.gameSettings.keyBindAttack.isActiveAndMatches(keyCode)) return;
         if (player == null || !DefenderCombatHandler.isBlockingWithDefender(player)) return;
 
         // Minecraft suppresses its normal left-click dispatch while an item is

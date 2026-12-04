@@ -1,5 +1,24 @@
 # Changelog
 
+## 1.1.6 - Parry sound, level settings and fixes
+
+- Deflection no longer reduces hunger or void damage.
+- Attacking while guarding now works when attack is bound to another key or
+  mouse button.
+- Added Defenders' own parry sound, with a volume setting.
+- Added a config list of other enchantments Defenders can receive.
+- Added a setting to keep Defender enchantments out of librarian trades.
+- Added Reskillable level requirements as editable config text. A pack's own
+  locks always win.
+- Added Spanish.
+- Removed an unused network message.
+
+## 1.1.5 - In-game configuration
+
+- Added an in-game configuration screen; most settings apply without a restart.
+- Removed the automatic Reskillable requirements.
+- Shortened the tooltip, with details on Shift.
+
 ## 1.1.4 - Configurability and enchantment clarity
 
 - Added configurable parry activation delay and configurable potion effects

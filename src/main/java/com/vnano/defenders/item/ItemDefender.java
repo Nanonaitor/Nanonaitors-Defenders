@@ -14,6 +14,7 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 import javax.annotation.Nullable;
 import net.minecraft.client.gui.GuiScreen;
+import net.minecraft.client.resources.I18n;
 import net.minecraft.client.util.ITooltipFlag;
 import net.minecraft.enchantment.Enchantment;
 import net.minecraft.enchantment.EnchantmentHelper;
@@ -34,6 +35,8 @@ import net.minecraft.util.EnumHand;
 import net.minecraft.util.ResourceLocation;
 import net.minecraft.util.text.TextFormatting;
 import net.minecraft.world.World;
+import net.minecraftforge.fml.relauncher.Side;
+import net.minecraftforge.fml.relauncher.SideOnly;
 
 public final class ItemDefender extends Item {
     private static final DecimalFormat VALUE_FORMAT = new DecimalFormat("0.##",
@@ -149,7 +152,8 @@ public final class ItemDefender extends Item {
             || enchantment == ModEnchantments.FINESSE
             || enchantment == ModEnchantments.REFLEXES
             || enchantment == ModEnchantments.DEFLECTION
-            || enchantment == ModEnchantments.SIXTH_SENSE;
+            || enchantment == ModEnchantments.SIXTH_SENSE
+            || DefenderConfig.isExtraEnchantment(enchantment);
     }
 
     /**
@@ -175,21 +179,22 @@ public final class ItemDefender extends Item {
     }
 
     @Override
+    @SideOnly(Side.CLIENT)
     public void addInformation(ItemStack stack, @Nullable World world, List<String> tooltip, ITooltipFlag flag) {
-        tooltip.add(TextFormatting.GOLD + "Hold use to parry, then continue holding to guard.");
+        tooltip.add(TextFormatting.GOLD + I18n.format("tooltip.defenders.use"));
         if (!GuiScreen.isShiftKeyDown()) {
-            tooltip.add(TextFormatting.DARK_GRAY + "Hold " + TextFormatting.AQUA
-                + "SHIFT" + TextFormatting.DARK_GRAY + " for details");
+            tooltip.add(TextFormatting.DARK_GRAY + I18n.format("tooltip.defenders.details",
+                TextFormatting.AQUA + "SHIFT" + TextFormatting.DARK_GRAY));
             return;
         }
-        tooltip.add(TextFormatting.GRAY + "Parry window: " + seconds(DefenderConfig.parryWindowTicks)
-            + " secs; guard reduces damage by " + value(DefenderConfig.guardedReduction * 100.0D) + "%.");
+        tooltip.add(TextFormatting.GRAY + I18n.format("tooltip.defenders.guard",
+            seconds(DefenderConfig.parryWindowTicks), value(DefenderConfig.guardedReduction * 100.0D)));
         if (!DefenderConfig.blockAllDamage && !DefenderConfig.blockProjectiles) {
-            tooltip.add(TextFormatting.RED + "Cannot parry ranged damage.");
+            tooltip.add(TextFormatting.RED + I18n.format("tooltip.defenders.no_ranged"));
         }
         if (tier == DefenderTier.LIVING && DefenderConfig.showEvolutionProgress && stack.hasTagCompound()) {
-            tooltip.add(TextFormatting.GRAY + "Evolution progress: "
-                + stack.getTagCompound().getInteger("srpkills") + ".");
+            tooltip.add(TextFormatting.GRAY + I18n.format("tooltip.defenders.evolution",
+                stack.getTagCompound().getInteger("srpkills")));
         }
     }
 
