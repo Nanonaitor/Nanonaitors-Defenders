@@ -18,6 +18,7 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARRY_POTION_EFFECTS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MATERIAL_STATS;
     public static final ForgeConfigSpec.DoubleValue MAIN_HAND_ATTACK_SPEED;
+    public static final ForgeConfigSpec.BooleanValue UNLOCK_RECIPES;
     public static final ForgeConfigSpec SPEC;
     static {
         B.comment("Core Defender timing and guarding settings. Twenty ticks equal one second.").push("combat");
@@ -68,6 +69,9 @@ public final class DefenderConfig {
             .defineInRange("mainHandAttackSpeed",1.8,.1,20);
         MATERIAL_STATS=B.comment("Format: material=mainHandDamage,offhandDamage,offhandAttackSpeed. Example: iron=4.5,2.0,0.1.")
             .defineListAllowEmpty(List.of("materialStats"),defaultMaterialStats(),value->value instanceof String);
+        B.pop();
+        B.push("recipes");
+        UNLOCK_RECIPES=B.comment("Give every player all of this mod's recipes in the vanilla recipe book when they join. Off: the book is left alone.").define("unlockRecipesInBook",false);
         B.pop();
         SPEC=B.build();
     }

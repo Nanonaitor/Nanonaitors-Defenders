@@ -4,7 +4,7 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.3 of Nanonaitor's off-hand melee shield-weapons, ported to
+Version 1.1.4 of Nanonaitor's off-hand melee shield-weapons, ported to
 Minecraft 26.1.2 and Forge 64.0.12.
 
 ## Combat
@@ -57,7 +57,7 @@ Use Java 25 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-26.1.2-1.1.3.jar`.
+`build/libs/defenders-26.1.2-1.1.4.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

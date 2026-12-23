@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.4 - Mexican Spanish and recipe book option
+
+- Mexican Spanish translation, used for every Spanish language setting. English stays the default.
+- Recipe book option: turn on `unlockRecipesInBook` in the config and players get all of this mod's recipes in the vanilla recipe book when they join. Off by default.
+
 ## 1.1.3 - Configurability and enchantment compatibility
 
 - Restored Fortification I-III with configurable sustained melee reduction.

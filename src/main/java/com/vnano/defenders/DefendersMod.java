@@ -20,6 +20,7 @@ public final class DefendersMod {
         LivingAttackEvent.BUS.addListener(CombatEvents::onAttack);
         LivingHurtEvent.BUS.addListener(CombatEvents::onHurt);
         TickEvent.PlayerTickEvent.Post.BUS.addListener(CombatEvents::onTick);
+        net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent.BUS.addListener(com.vnano.defenders.event.RecipeBook::onLogin);
         if(FMLEnvironment.dist==Dist.CLIENT)ClientInputEvents.register();
     }
 }
