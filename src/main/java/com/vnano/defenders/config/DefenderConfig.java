@@ -61,6 +61,7 @@ public final class DefenderConfig {
 
     public static float parrySoundVolume = .8F;
     public static boolean librarianTrades = true;
+    public static boolean unlockRecipesInBook;
     public static boolean enableReskillableLevels = true;
     public static String[] reskillableLevels = {};
     private static final Set<String> EXTRA_ENCHANTMENTS = new HashSet<>();
@@ -143,6 +144,8 @@ public final class DefenderConfig {
         mainHandAttackSpeed = Math.round(c.get("weapon_stats", "mainHandAttackSpeed", 1.8D,
             "Main-hand Defender attack speed.", .1D, 20D).getDouble() * 100D) / 100D;
 
+        unlockRecipesInBook = c.getBoolean("unlockRecipesInBook", "recipes", false,
+            "Give every player all of this mod's recipes in the vanilla recipe book when they join. Off: the book is left alone.");
         librarianTrades = c.getBoolean("librarianTrades", "enchantments", true,
             "Librarian villagers can sell books with Defender enchantments. Villagers keep the trades they already have.");
         EXTRA_ENCHANTMENTS.clear();
