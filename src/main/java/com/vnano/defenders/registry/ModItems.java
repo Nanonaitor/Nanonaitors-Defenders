@@ -14,7 +14,9 @@ public final class ModItems {
         String id="defender_"+tier.id;
         ALL.put(tier,ITEMS.register(id,()->new ItemDefender(tier,new Item.Properties()
             .setId(ITEMS.key(id)).durability(tier.durability).repairable(tier.repairItems)
-            .enchantable(tier.enchantability).attributes(ItemDefender.attributes(tier))
+            .enchantable(tier.enchantability)
+            // Delayed: item registration runs before the config file is read.
+            .delayedComponent(DataComponents.ATTRIBUTE_MODIFIERS,context->ItemDefender.attributes(tier))
             .component(DataComponents.USE_EFFECTS,new UseEffects(false,true,
                 tier==DefenderTier.WOOD?.6f:.5f)))));
     }}

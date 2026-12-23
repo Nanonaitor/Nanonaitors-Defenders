@@ -4,7 +4,7 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.4 of Nanonaitor's off-hand melee shield-weapons, ported to
+Version 1.1.5 of Nanonaitor's off-hand melee shield-weapons, ported to
 Minecraft 26.1.2 and Forge 64.0.12.
 
 ## Combat
@@ -40,8 +40,8 @@ enchantments.
 
 The generated common configuration controls parry timing and activation delay,
 recovery, optional effects applied on parry, damage reduction, supported damage
-categories, movement penalties, durability costs, sound volume, and compact
-per-material combat values.
+categories, movement penalties, durability costs, sound volume, and enchantment
+strength, material traits, and compact per-material combat values.
 
 ## Version branches
 
@@ -57,7 +57,7 @@ Use Java 25 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-26.1.2-1.1.4.jar`.
+`build/libs/defenders-26.1.2-1.1.5.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

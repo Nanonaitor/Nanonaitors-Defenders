@@ -8,9 +8,12 @@ import net.minecraftforge.common.ForgeConfigSpec;
 public final class DefenderConfig {
     private static final ForgeConfigSpec.Builder B=new ForgeConfigSpec.Builder();
     public static final ForgeConfigSpec.IntValue PARRY_TICKS, PARRY_ACTIVATION_TICKS, PARRY_RECOVERY_TICKS,
-        DEBUFF_TICKS, PARRY_COST, GUARD_COST;
+        DEBUFF_TICKS, PARRY_COST, GUARD_COST, MAIN_HAND_COST,
+        REFLEXES_TICKS, SIXTH_SENSE_GLOW_TICKS, DIAMOND_DEBUFF_BONUS_TICKS;
     public static final ForgeConfigSpec.DoubleValue GUARDED_REDUCTION, MAX_REDUCTION,
-        FORTIFICATION_REDUCTION, VULNERABILITY, KNOCKBACK, MOVE_PENALTY, SOUND_VOLUME;
+        FORTIFICATION_REDUCTION, VULNERABILITY, KNOCKBACK, MOVE_PENALTY, SOUND_VOLUME,
+        FINESSE_DAMAGE, DEFLECTION_REDUCTION, DEFLECTION_MELEE_REDUCTION, SIXTH_SENSE_CHANCE,
+        WOOD_MOVEMENT_BONUS, STONE_KNOCKBACK_BONUS, GOLD_SPEED_BONUS;
     public static final ForgeConfigSpec.BooleanValue ALLOW_ATTACKING, BLOCK_ALL,
         BLOCK_MELEE, BLOCK_MAGIC, BLOCK_EXPLOSIONS, BLOCK_FIRE, BLOCK_FALL,
         BLOCK_DROWNING, BLOCK_ENVIRONMENTAL, BLOCK_ARMOR_BYPASSING;
@@ -18,7 +21,8 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> PARRY_POTION_EFFECTS;
     public static final ForgeConfigSpec.ConfigValue<List<? extends String>> MATERIAL_STATS;
     public static final ForgeConfigSpec.DoubleValue MAIN_HAND_ATTACK_SPEED;
-    public static final ForgeConfigSpec.BooleanValue UNLOCK_RECIPES;
+    public static final ForgeConfigSpec.BooleanValue UNLOCK_RECIPES, ENABLE_ALL_ENCHANTMENTS;
+    private static final java.util.Map<String,ForgeConfigSpec.BooleanValue> ENCHANTMENTS=new java.util.HashMap<>();
     public static final ForgeConfigSpec SPEC;
     static {
         B.comment("Core Defender timing and guarding settings. Twenty ticks equal one second.").push("combat");
@@ -27,7 +31,7 @@ public final class DefenderConfig {
         PARRY_TICKS=B.comment("How long a manual parry remains available after the activation delay, in ticks.")
             .defineInRange("parryWindowTicks",20,1,200);
         PARRY_RECOVERY_TICKS=B.comment("Cooldown before another parry.").defineInRange("parryRecoveryTicks",10,0,200);
-        DEBUFF_TICKS=B.defineInRange("debuffTicks",40,1,72000);
+        DEBUFF_TICKS=B.comment("How long Reprisal waits for your next attack after a parry, in ticks.").defineInRange("debuffTicks",40,1,72000);
         GUARDED_REDUCTION=B.defineInRange("guardedReduction",.30,0,.95);
         MAX_REDUCTION=B.defineInRange("maximumReduction",.95,0,.99);
         FORTIFICATION_REDUCTION=B.comment("Extra sustained melee guard reduction per Fortification level.")
@@ -41,6 +45,7 @@ public final class DefenderConfig {
         B.push("durability");
         PARRY_COST=B.defineInRange("parryCost",2,0,100);
         GUARD_COST=B.defineInRange("guardedHitCost",1,0,100);
+        MAIN_HAND_COST=B.defineInRange("mainHandHitCost",1,0,100);
         B.pop();
         B.push("damage_types");
         BLOCK_ALL=B.define("blockAllDamage",false);
@@ -52,6 +57,25 @@ public final class DefenderConfig {
         BLOCK_DROWNING=B.define("blockDrowning",false);
         BLOCK_ENVIRONMENTAL=B.define("blockEnvironmental",false);
         BLOCK_ARMOR_BYPASSING=B.define("blockArmorBypassing",false);
+        B.pop();
+
+        B.comment("A disabled enchantment does nothing. Which enchantments the table and villagers offer is set by data packs.").push("enchantments");
+        ENABLE_ALL_ENCHANTMENTS=B.define("enableAllDefenderEnchantments",true);
+        for(String id:List.of("footwork","fortification","reprisal","finesse","reflexes","deflection","sixth_sense"))
+            ENCHANTMENTS.put(id,B.define("enable"+(id.equals("sixth_sense")?"SixthSense":Character.toUpperCase(id.charAt(0))+id.substring(1)),true));
+        FINESSE_DAMAGE=B.defineInRange("finesseDamagePerLevel",.5,0,1024);
+        REFLEXES_TICKS=B.defineInRange("reflexesWindowTicksPerLevel",2,0,100);
+        DEFLECTION_REDUCTION=B.defineInRange("deflectionReductionPerLevel",.10,0,1);
+        DEFLECTION_MELEE_REDUCTION=B.defineInRange("deflectionMeleeReductionPerLevel",.05,0,1);
+        SIXTH_SENSE_CHANCE=B.defineInRange("sixthSenseAutoParryChance",.10,0,1);
+        SIXTH_SENSE_GLOW_TICKS=B.defineInRange("sixthSenseGlowTicks",100,1,72000);
+        B.pop();
+
+        B.push("material_traits");
+        WOOD_MOVEMENT_BONUS=B.defineInRange("woodMovementPenaltyReduction",.10,0,.95);
+        STONE_KNOCKBACK_BONUS=B.defineInRange("stoneParryKnockbackBonus",.20,0,5);
+        GOLD_SPEED_BONUS=B.defineInRange("goldMainHandAttackSpeedBonus",.20,0,20);
+        DIAMOND_DEBUFF_BONUS_TICKS=B.defineInRange("diamondDebuffDurationBonusTicks",20,0,72000);
         B.pop();
 
         B.comment("Potion effects applied to the attacker on a parry. Each entry uses registry_id,level,durationTicks. "
@@ -79,7 +103,8 @@ public final class DefenderConfig {
     public static double mainHandDamage(DefenderTier tier){return materialStat(tier,0);}
     public static double offhandDamage(DefenderTier tier){return materialStat(tier,1);}
     public static double offhandSpeed(DefenderTier tier){return materialStat(tier,2);}
-    public static double mainHandSpeed(DefenderTier tier){return MAIN_HAND_ATTACK_SPEED.get()+(tier==DefenderTier.GOLD?.2:0);}
+    public static double mainHandSpeed(DefenderTier tier){return MAIN_HAND_ATTACK_SPEED.get()+(tier==DefenderTier.GOLD?GOLD_SPEED_BONUS.get():0);}
+    public static boolean enchantmentEnabled(String id){return ENABLE_ALL_ENCHANTMENTS.get()&&ENCHANTMENTS.containsKey(id)&&ENCHANTMENTS.get(id).get();}
 
     private static List<String> defaultMaterialStats(){return Arrays.stream(DefenderTier.values()).map(tier->tier.id+"="
         +tier.mainHandDamage+","+tier.offhandBonus+","+tier.offhandSpeed()).toList();}

@@ -42,7 +42,8 @@ public final class ItemDefender extends Item {
     }
 
     @Override public InteractionResult use(Level level,Player player,InteractionHand hand){
-        if(hand!=InteractionHand.OFF_HAND)return InteractionResult.FAIL;
+        // A main-hand Defender has no use action; PASS lets vanilla try the off hand.
+        if(hand!=InteractionHand.OFF_HAND)return InteractionResult.PASS;
         CombatEvents.beginBlocking(player); player.startUsingItem(hand); return InteractionResult.CONSUME;
     }
     @Override public ItemUseAnimation getUseAnimation(ItemStack stack){return ItemUseAnimation.BLOCK;}
@@ -51,7 +52,8 @@ public final class ItemDefender extends Item {
         if(entity instanceof Player player)CombatEvents.endBlocking(player); return false;
     }
     @Override public void hurtEnemy(ItemStack stack,LivingEntity target,LivingEntity attacker){
-        stack.hurtAndBreak(1,attacker,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
+        int cost=DefenderConfig.MAIN_HAND_COST.get();
+        if(cost>0)stack.hurtAndBreak(cost,attacker,net.minecraft.world.entity.EquipmentSlot.MAINHAND);
     }
     @Override public void appendHoverText(ItemStack stack,Item.TooltipContext context,
             TooltipDisplay display,Consumer<Component> lines,TooltipFlag flag){

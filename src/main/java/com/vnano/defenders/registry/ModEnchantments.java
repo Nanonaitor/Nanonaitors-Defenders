@@ -1,5 +1,6 @@
 package com.vnano.defenders.registry;
 import com.vnano.defenders.DefendersMod;
+import com.vnano.defenders.config.DefenderConfig;
 import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
@@ -13,7 +14,9 @@ public final class ModEnchantments {
         FINESSE=key("finesse"), REFLEXES=key("reflexes"), DEFLECTION=key("deflection"),
         SIXTH_SENSE=key("sixth_sense");
     private static ResourceKey<Enchantment> key(String id){return ResourceKey.create(Registries.ENCHANTMENT,Identifier.fromNamespaceAndPath(DefendersMod.MOD_ID,id));}
+    public static boolean enabled(String id){return DefenderConfig.enchantmentEnabled(id);}
     public static int level(ResourceKey<Enchantment> key,ItemStack stack){
+        if(!enabled(key.identifier().getPath()))return 0;
         ItemEnchantments all=stack.getOrDefault(DataComponents.ENCHANTMENTS,ItemEnchantments.EMPTY);
         for(Holder<Enchantment> holder:all.keySet()) if(holder.unwrapKey().filter(key::equals).isPresent()) return all.getLevel(holder);
         return 0;

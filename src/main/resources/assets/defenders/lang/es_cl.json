@@ -24,5 +24,6 @@
   "enchantment.defenders.finesse.desc": "+0.5 de daño cuerpo a cuerpo por nivel en la mano secundaria.",
   "enchantment.defenders.reflexes.desc": "Alarga el tiempo de parry 0.1 s por nivel.",
   "enchantment.defenders.deflection.desc": "Reduce todo el daño un 10% por nivel (+5% cuerpo a cuerpo). No sirve contra el hambre ni el vacío.",
-  "enchantment.defenders.sixth_sense.desc": "10% de probabilidad de hacer parry automático a ataques cuerpo a cuerpo. Cualquier parry hace brillar al atacante 5 s."
+  "enchantment.defenders.sixth_sense.desc": "10% de probabilidad de hacer parry automático a ataques cuerpo a cuerpo. Cualquier parry hace brillar al atacante 5 s.",
+  "subtitles.defenders.parry": "Defensora hace parry"
 }

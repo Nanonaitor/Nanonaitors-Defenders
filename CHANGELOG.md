@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.1.5 - Caught up with 1.20.1
+
+- Attacking and mining with your guard up now work exactly like normal attacks. Quick clicks are no longer missed, attack cooldown and weapon reach count, spears stab, and other mods such as Nanonaitor's Arsenal see the attack.
+- Raise your guard while mining without your tool using the block, such as an axe stripping the log you are chopping.
+- 6th Sense and Deflection now work together on the same Defender.
+- Deflection reduces melee damage by 5% per level and other damage by 10% per level, like the other versions. It does not work against hunger.
+- Finesse is part of the attack itself, so it follows the attack cooldown and critical hits.
+- Fortification helps against every kind of damage your guard is set to stop.
+- Parries have their own sound, with a caption.
+- Enchanted books explain what each Defender enchantment does.
+- The `materialStats` and `mainHandAttackSpeed` settings work now. They were ignored before.
+- New settings for enchantments (turn each one off or change its strength), material traits and main-hand durability cost. `debuffTicks` now sets how long Reprisal waits for your next attack.
+
 ## 1.1.4 - Mexican Spanish and recipe book option
 
 - Mexican Spanish translation, used for every Spanish language setting. English stays the default.
