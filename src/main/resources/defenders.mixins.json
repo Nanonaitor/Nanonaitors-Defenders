@@ -4,6 +4,6 @@
   "package": "com.vnano.defenders.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "defenders.refmap.json",
-  "client": ["client.MinecraftMixin"],
+  "client": ["client.MinecraftMixin", "client.BetterCombatGuardMixin"],
   "injectors": {"defaultRequire": 1}
 }

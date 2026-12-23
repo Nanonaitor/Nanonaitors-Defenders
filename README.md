@@ -4,7 +4,7 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.5 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
+Version 1.1.6 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
 1.20.1 and Forge 47.4.18. Optional materials and effects activate only when
 their source mods are installed.
 
@@ -19,6 +19,7 @@ their source mods are installed.
   or blocked by the base Defender mechanic.
 - Attacking and uninterrupted block breaking continue while guarding. A Defender
   can be raised or lowered without releasing the attack/mining key.
+- Better Combat swings work with the guard up when that optional mod is installed.
 - Forgotten Nunchakus held attacks continue while entering, holding, and leaving
   Defender guard when that optional mod is installed.
 - Defender guard cannot be disabled by axe-style shield-breaking attacks.
@@ -122,7 +123,7 @@ Use Java 17 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.20.1-1.1.5.jar`.
+`build/libs/defenders-1.20.1-1.1.6.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 

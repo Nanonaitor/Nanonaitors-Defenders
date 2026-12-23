@@ -52,7 +52,6 @@ public final class CombatEvents {
     private static final String VULN_UNTIL = "DefendersVulnerableUntil";
     private static final String REPRISAL = "DefendersReprisal";
     private static final String REPRISAL_UNTIL = "DefendersReprisalUntil";
-    private static final String BYPASSING_VANILLA_BLOCK = "DefendersBypassingVanillaBlock";
     private static final UUID MOVE_UUID = UUID.fromString("d37d6237-d2fe-4f73-b970-68d3cb7633d9");
     private static final double VANILLA_USE_MOVEMENT_FACTOR = .20;
 
@@ -68,7 +67,9 @@ public final class CombatEvents {
 
     public static boolean isBlocking(Player player) {
         return player.isUsingItem() && player.getUsedItemHand() == InteractionHand.OFF_HAND
-            && player.getUseItem().getItem() instanceof ItemDefender;
+            && player.getUseItem().getItem() instanceof ItemDefender
+            // Better Combat hides the off-hand item while a two-handed weapon is held.
+            && player.getOffhandItem().getItem() instanceof ItemDefender;
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -101,12 +102,8 @@ public final class CombatEvents {
             return;
         }
 
-        if (!blocking) return;
-        long blockStart = data.getLong(START);
-        data.putBoolean(BYPASSING_VANILLA_BLOCK, true);
-        player.stopUsingItem();
-        data.putBoolean(BLOCKING, true);
-        data.putLong(START, blockStart);
+        // No vanilla shield handling to bypass: Defenders do not declare SHIELD_BLOCK, so the
+        // guard simply stays up and onHurt reduces the damage.
     }
 
     private static void parry(LivingAttackEvent event, Player player, ItemStack defender,
@@ -115,7 +112,6 @@ public final class CombatEvents {
         player.getPersistentData().putLong(PARRY_READY, now + DefenderConfig.PARRY_RECOVERY_TICKS.get());
         damageDefender(defender, player, DefenderConfig.PARRY_DURABILITY_COST.get());
         if (attacker != null) {
-            int duration = DefenderConfig.debuffTicks(tier);
             int vulnerableDuration = applyConfiguredParryEffects(attacker, tier);
             if (glow) attacker.addEffect(new MobEffectInstance(MobEffects.GLOWING, DefenderConfig.SIXTH_SENSE_GLOW_TICKS.get(), 0));
             if (vulnerableDuration > 0) {
@@ -172,8 +168,7 @@ public final class CombatEvents {
         DamageSource source = event.getSource();
         if (directMelee(source) && source.getEntity() instanceof Player attacker) applyOffense(event, attacker);
         if (!(event.getEntity() instanceof Player player) || voidDamage(source)) return;
-        CompoundTag data = player.getPersistentData();
-        if (!isBlocking(player) && !data.getBoolean(BYPASSING_VANILLA_BLOCK)) return;
+        if (!isBlocking(player)) return;
         ItemStack defender = player.getOffhandItem();
         if (!(defender.getItem() instanceof ItemDefender item)) return;
         boolean baseAllowed = allowedDamage(source);
@@ -216,12 +211,6 @@ public final class CombatEvents {
         Player player = event.player;
         if (event.phase == TickEvent.Phase.END) {
             CompoundTag data = player.getPersistentData();
-            if (data.getBoolean(BYPASSING_VANILLA_BLOCK)) {
-                if (player.getOffhandItem().getItem() instanceof ItemDefender && !player.isUsingItem()) {
-                    player.startUsingItem(InteractionHand.OFF_HAND);
-                }
-                data.remove(BYPASSING_VANILLA_BLOCK);
-            }
             if (isBlocking(player) && !data.getBoolean(BLOCKING)) beginBlocking(player);
             if (!isBlocking(player) && data.getBoolean(BLOCKING)) endBlocking(player);
             grantMonkeysUncle(player);
@@ -233,15 +222,20 @@ public final class CombatEvents {
         AttributeInstance speed = player.getAttribute(Attributes.MOVEMENT_SPEED);
         if (speed == null) return;
         AttributeModifier old = speed.getModifier(MOVE_UUID);
-        if (old != null) speed.removeModifier(old);
-        if (isBlocking(player)) {
+        if (!isBlocking(player)) {
+            if (old != null) speed.removeModifier(old);
+        } else {
             ItemStack stack = player.getOffhandItem();
             DefenderTier tier = ((ItemDefender) stack.getItem()).tier();
             int footwork = ModEnchantments.level(ModEnchantments.FOOTWORK, stack);
             double penalty = Math.max(0, DefenderConfig.movementPenalty(tier) - footwork * .10);
             double intended = Math.max(0, Math.min(1, 1 - penalty));
+            double amount = intended / VANILLA_USE_MOVEMENT_FACTOR - 1;
+            // Every change is sent to all players nearby, so leave an unchanged speed alone.
+            if (old != null && old.getAmount() == amount) return;
+            if (old != null) speed.removeModifier(old);
             speed.addTransientModifier(new AttributeModifier(MOVE_UUID, "Defender guard movement",
-                intended / VANILLA_USE_MOVEMENT_FACTOR - 1, AttributeModifier.Operation.MULTIPLY_TOTAL));
+                amount, AttributeModifier.Operation.MULTIPLY_TOTAL));
         }
     }
 
@@ -286,7 +280,8 @@ public final class CombatEvents {
     private static void applyMaterialParry(DefenderTier tier, LivingEntity target, Player defender) {
         applyMaterialHit(tier, target, defender);
         if (tier == DefenderTier.SILVER && target.getMobType() == MobType.UNDEAD) {
-            target.hurt(defender.damageSources().playerAttack(defender), 1);
+            // Exactly 1: a player attack would also add Vulnerable, Reprisal and weapon bonuses.
+            target.hurt(new DamageSource(defender.damageSources().generic().typeHolder(), null, defender), 1);
         }
         if (tier == DefenderTier.LIVING || tier == DefenderTier.SENTIENT) {
             addOptionalEffect(target, "scapeandrunparasites:immalleable", "srparasites:immalleable");

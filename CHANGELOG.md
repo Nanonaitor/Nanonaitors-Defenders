@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.1.6 - Steadier guard and less network traffic
+
+- You can attack with your guard up when Better Combat is installed. It used to ignore the swing.
+- Fixed a crash with Better Combat when you switched to a two-handed weapon while guarding.
+- Your guard stays up when you are hit. Each hit used to drop and raise it again.
+- Raising a Defender while mining no longer uses your tool on the block, such as an axe stripping the log you are chopping.
+- The guard's movement speed is only sent to other players when it changes, not twice per tick.
+- A Silver Defender's parry deals exactly 1 extra damage to undead. It also picked up your attack bonuses before.
+
 ## 1.1.5 - Mexican Spanish and recipe book option
 
 - Mexican Spanish translation, used for every Spanish language setting. English stays the default.

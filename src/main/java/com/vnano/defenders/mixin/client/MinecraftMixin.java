@@ -3,9 +3,9 @@ package com.vnano.defenders.mixin.client;
 import com.vnano.defenders.item.ItemDefender;
 import com.vnano.defenders.config.DefenderConfig;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.InteractionHand;
+import net.minecraftforge.client.ForgeHooksClient;
 import net.minecraft.world.phys.EntityHitResult;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -22,8 +22,9 @@ public abstract class MinecraftMixin {
             && player.getOffhandItem().getItem() instanceof ItemDefender;
     }
 
-    // Do not intercept startUseItem at HEAD. Vanilla must try entity/block
-    // interactions and main-hand item use before falling back to offhand guard.
+    // Only while mining does the guard come first: the held tool would otherwise use
+    // the block being mined (an axe strips the log). In every other case vanilla must
+    // try entity/block interactions and main-hand item use before the offhand guard.
 
     @Redirect(method = "handleKeybinds", at = @At(value = "INVOKE",
         target = "Lnet/minecraft/client/player/LocalPlayer;isUsingItem()Z", ordinal = 0))
@@ -35,14 +36,16 @@ public abstract class MinecraftMixin {
         return !Minecraft.getInstance().options.keyUse.isDown();
     }
 
-    @Redirect(method = "startUseItem", at = @At(value = "INVOKE",
-        target = "Lnet/minecraft/client/multiplayer/MultiPlayerGameMode;isDestroying()Z"))
-    private boolean defenders$allowGuardToStartWhileMining(MultiPlayerGameMode gameMode) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        boolean hasOffhandDefender = player != null
-            && DefenderConfig.ALLOW_ATTACKING_WHILE_BLOCKING.get()
-            && player.getOffhandItem().getItem() instanceof ItemDefender;
-        return gameMode.isDestroying() && !hasOffhandDefender;
+    @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
+    private void defenders$raiseGuardWhileMining(CallbackInfo callback) {
+        Minecraft minecraft = Minecraft.getInstance();
+        LocalPlayer player = minecraft.player;
+        if (player == null || minecraft.gameMode == null || !minecraft.gameMode.isDestroying()
+            || !DefenderConfig.ALLOW_ATTACKING_WHILE_BLOCKING.get()
+            || !(player.getOffhandItem().getItem() instanceof ItemDefender)) return;
+        callback.cancel();
+        if (ForgeHooksClient.onClickInput(1, minecraft.options.keyUse, InteractionHand.OFF_HAND).isCanceled()) return;
+        minecraft.gameMode.useItem(player, InteractionHand.OFF_HAND);
     }
 
     @Redirect(method = "startAttack", at = @At(value = "INVOKE",
