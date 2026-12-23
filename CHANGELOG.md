@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.1.5 - Mexican Spanish and recipe book option
+
+- Mexican Spanish translation, used for every Spanish language setting. English stays the default.
+- Recipe book option: turn on `unlockRecipesInBook` in the config and players get all of this mod's recipes in the vanilla recipe book when they join. Off by default.
+
 ## 1.1.4 - Parry settings, new parry sound and Spanish
 
 - Added a parry delay setting and a configurable list of parry potion effects.

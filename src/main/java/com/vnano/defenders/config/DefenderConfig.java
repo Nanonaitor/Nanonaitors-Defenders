@@ -75,6 +75,8 @@ public final class DefenderConfig {
     public static final ForgeConfigSpec.BooleanValue REQUIRE_PARASITE_KILLS;
     public static final ForgeConfigSpec.BooleanValue SHOW_EVOLUTION_PROGRESS;
 
+    public static final ForgeConfigSpec.BooleanValue UNLOCK_RECIPES;
+
     public static final ForgeConfigSpec SPEC;
 
     static {
@@ -178,6 +180,11 @@ public final class DefenderConfig {
         LIVING_EVOLUTION = B.defineInRange("livingEvolutionThreshold", 50000, 1, 100000000);
         REQUIRE_PARASITE_KILLS = B.define("requireParasiteKills", true);
         SHOW_EVOLUTION_PROGRESS = B.define("showEvolutionProgress", true);
+        B.pop();
+
+        B.push("recipes");
+        UNLOCK_RECIPES = B.comment("Give every player all of this mod's recipes in the vanilla recipe book when they join. Off: the book is left alone.")
+            .define("unlockRecipesInBook", false);
         B.pop();
 
         SPEC = B.build();

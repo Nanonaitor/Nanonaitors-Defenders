@@ -4,7 +4,7 @@
   <img src="src/main/resources/assets/defenders/logo.png" alt="Nanonaitor's Defenders logo" width="256">
 </p>
 
-Version 1.1.4 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
+Version 1.1.5 of Nanonaitor's off-hand melee Defenders, ported to Minecraft
 1.20.1 and Forge 47.4.18. Optional materials and effects activate only when
 their source mods are installed.
 
@@ -122,7 +122,7 @@ Use Java 17 and the supplied Gradle wrapper:
 ```
 
 The distributable JAR is created at
-`build/libs/defenders-1.20.1-1.1.4.jar`.
+`build/libs/defenders-1.20.1-1.1.5.jar`.
 
 See [CHANGELOG.md](CHANGELOG.md) for release notes.
 
