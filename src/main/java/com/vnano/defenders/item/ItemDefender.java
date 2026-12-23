@@ -60,6 +60,12 @@ public final class ItemDefender extends Item {
         return tier;
     }
 
+    /** Losing durability must not lower the guard. By default any change to the item does. */
+    @Override
+    public boolean canContinueUsing(ItemStack oldStack, ItemStack newStack) {
+        return oldStack.getItem() == newStack.getItem();
+    }
+
     @Override
     public void getSubItems(CreativeTabs tab, NonNullList<ItemStack> items) {
         if (isInCreativeTab(tab) && CompatManager.isTierAvailable(tier)) items.add(new ItemStack(this));

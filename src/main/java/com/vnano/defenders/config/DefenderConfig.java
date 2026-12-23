@@ -30,7 +30,7 @@ public final class DefenderConfig {
     public static float deflectionMeleeReductionPerLevel = .05F;
     public static float sixthSenseAutoParryChance = .10F;
     public static int reflexesWindowTicksPerLevel = 4;
-    public static int sixthSenseGlowDurationTicks = 100;
+    public static int sixthSenseGlowDurationTicks = 100, diamondDebuffDurationBonusTicks = 20;
     public static double mainHandAttackSpeed = 1.8D;
     public static boolean allowAttackingWhileBlocking = true;
     public static boolean allowContinuousAttacksWhileBlocking = true;
@@ -120,6 +120,8 @@ public final class DefenderConfig {
             "Cooldown before another parry.");
         debuffDurationTicks = c.getInt("debuffDurationTicks", "combat", 40, 1, 1200,
             "Fallback duration used by built-in Defender mechanics.");
+        diamondDebuffDurationBonusTicks = c.getInt("diamondDebuffDurationBonusTicks", "combat", 20, 0, 72000,
+            "Extra ticks a Diamond Defender adds to parry potion effects.");
         guardedReduction = c.getFloat("guardedDamageReduction", "combat", .30F, 0F, 1F, "Base reduction after the parry window.");
         maximumGuardedReduction = c.getFloat("maximumGuardedReduction", "combat", .95F, 0F, 1F, "Maximum guarded reduction.");
         fortificationReductionPerLevel = c.getFloat("fortificationReductionPerLevel", "combat", .05F, 0F, 1F, "Reduction added per Fortification level.");

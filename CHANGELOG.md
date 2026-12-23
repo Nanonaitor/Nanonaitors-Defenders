@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.8 - Steadier guard and less network traffic
+
+- Your guard stays up when you are hit. Losing durability used to drop it for a moment, which could use your main-hand item by accident, such as eating a golden apple.
+- The guard's movement speed is only sent to other players when it changes, not twice per tick.
+- Diamond Defender parries now make their effects last 1 second longer, as promised in 1.1.0. The new `diamondDebuffDurationBonusTicks` setting changes it.
+
 ## 1.1.7 - Mexican Spanish and recipe book option
 
 - Mexican Spanish translation, used for every Spanish language setting. English stays the default.

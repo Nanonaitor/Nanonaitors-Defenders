@@ -51,6 +51,8 @@ public final class DefenderCombatHandler {
     private static final UUID MOVEMENT_UUID = UUID.fromString("d37d6237-d2fe-4f73-b970-68d3cb7633d9");
     private static final double VANILLA_ACTIVE_ITEM_MOVEMENT_FACTOR = 0.20D;
 
+    private static boolean guardLowered;
+
     private DefenderCombatHandler() {}
 
     public static boolean isBlockingWithDefender(EntityPlayer player) {
@@ -80,6 +82,8 @@ public final class DefenderCombatHandler {
     public static void onLivingAttack(LivingAttackEvent event) {
         if (!(event.getEntityLiving() instanceof EntityPlayer)) return;
         EntityPlayer player = (EntityPlayer) event.getEntityLiving();
+        // The player's own game also fires this when it shows the hurt animation. Damage is decided on the server.
+        if (player.world.isRemote) return;
         ItemStack defenderStack = player.getHeldItemOffhand();
         if (!(defenderStack.getItem() instanceof ItemDefender)) return;
 
@@ -138,6 +142,31 @@ public final class DefenderCombatHandler {
         // original guard session so attacks cannot reset the parry window.
         data.setBoolean(NBT_BLOCKING, true);
         data.setLong(NBT_BLOCK_START, blockStart);
+        guardLowered = true;
+    }
+
+    /**
+     * Raises the guard again before the world tells clients about the lowered hand. Otherwise the
+     * player's own game sees Use held with no guard up, and uses the main-hand item instead.
+     */
+    @SubscribeEvent
+    public static void onWorldTick(TickEvent.WorldTickEvent event) {
+        if (!guardLowered || event.phase != TickEvent.Phase.END || event.world.isRemote) return;
+        for (EntityPlayer player : event.world.playerEntities) restoreGuard(player);
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) guardLowered = false;
+    }
+
+    private static void restoreGuard(EntityPlayer player) {
+        NBTTagCompound data = player.getEntityData();
+        if (!data.getBoolean(NBT_BYPASSING_VANILLA_BLOCK)) return;
+        data.removeTag(NBT_BYPASSING_VANILLA_BLOCK);
+        if (player.getHeldItemOffhand().getItem() instanceof ItemDefender && !player.isHandActive()) {
+            player.setActiveHand(EnumHand.OFF_HAND);
+        }
     }
 
     @SubscribeEvent
@@ -149,12 +178,7 @@ public final class DefenderCombatHandler {
         EntityPlayer player = event.player;
         NBTTagCompound data = player.getEntityData();
 
-        if (data.getBoolean(NBT_BYPASSING_VANILLA_BLOCK)) {
-            if (player.getHeldItemOffhand().getItem() instanceof ItemDefender && !player.isHandActive()) {
-                player.setActiveHand(EnumHand.OFF_HAND);
-            }
-            data.removeTag(NBT_BYPASSING_VANILLA_BLOCK);
-        }
+        restoreGuard(player);
 
         boolean blocking = isBlockingWithDefender(player);
         if (blocking && !data.getBoolean(NBT_BLOCKING)) beginBlocking(player);
@@ -166,17 +190,21 @@ public final class DefenderCombatHandler {
     private static void updateBlockingMovement(EntityPlayer player) {
         IAttributeInstance speed = player.getEntityAttribute(SharedMonsterAttributes.MOVEMENT_SPEED);
         AttributeModifier old = speed.getModifier(MOVEMENT_UUID);
-        if (old != null) speed.removeModifier(old);
+        double wanted = 0.0D;
         if (isBlockingWithDefender(player)) {
             ItemStack defender = player.getHeldItemOffhand();
             int footwork = EnchantmentHelper.getEnchantmentLevel(ModEnchantments.FOOTWORK, defender);
             double penalty = Math.max(0.0D, DefenderConfig.movementPenalty - footwork * 0.10D);
             double intendedFactor = Math.max(0.0D, Math.min(1.0D, 1.0D - penalty));
             double compensation = intendedFactor / VANILLA_ACTIVE_ITEM_MOVEMENT_FACTOR - 1.0D;
-            if (Math.abs(compensation) > 0.0001D) {
-                speed.applyModifier(new AttributeModifier(MOVEMENT_UUID,
-                    "Defender blocking movement compensation", compensation, 2).setSaved(false));
-            }
+            if (Math.abs(compensation) > 0.0001D) wanted = compensation;
+        }
+        // Every change is sent to all players nearby, so leave an unchanged speed alone.
+        if ((old == null ? 0.0D : old.getAmount()) == wanted) return;
+        if (old != null) speed.removeModifier(old);
+        if (wanted != 0.0D) {
+            speed.applyModifier(new AttributeModifier(MOVEMENT_UUID,
+                "Defender blocking movement compensation", wanted, 2).setSaved(false));
         }
     }
 
@@ -248,7 +276,7 @@ public final class DefenderCombatHandler {
                                           DefenderTier tier, int reprisal,
                                           boolean applyGlow, long now) {
         if (attacker != null) {
-            int vulnerableDuration = applyConfiguredParryEffects(attacker);
+            int vulnerableDuration = applyConfiguredParryEffects(attacker, tier);
             if (applyGlow) {
                 attacker.addPotionEffect(new PotionEffect(MobEffects.GLOWING,
                     DefenderConfig.sixthSenseGlowDurationTicks, 0));
@@ -284,7 +312,7 @@ public final class DefenderCombatHandler {
         }
     }
 
-    private static int applyConfiguredParryEffects(EntityLivingBase attacker) {
+    private static int applyConfiguredParryEffects(EntityLivingBase attacker, DefenderTier tier) {
         if (!DefenderConfig.enableParryPotionEffects) return 0;
         int vulnerableDuration = 0;
         for (String entry : DefenderConfig.parryPotionEffects) {
@@ -295,7 +323,8 @@ public final class DefenderCombatHandler {
                 Potion potion = Potion.REGISTRY.getObject(id);
                 if (potion == null) continue;
                 int level = Math.max(1, Integer.parseInt(values[1].trim()));
-                int duration = Math.max(1, Integer.parseInt(values[2].trim()));
+                int duration = Math.max(1, Integer.parseInt(values[2].trim()))
+                    + (tier == DefenderTier.DIAMOND ? DefenderConfig.diamondDebuffDurationBonusTicks : 0);
                 attacker.addPotionEffect(new PotionEffect(potion, duration, level - 1));
                 if (potion == ModContent.VULNERABLE) vulnerableDuration = duration;
             } catch (RuntimeException ignored) {
